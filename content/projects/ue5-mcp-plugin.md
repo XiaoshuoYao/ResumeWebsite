@@ -5,6 +5,7 @@ description: "A UE5 MCP server plugin (68 tools, 12 domains) — designed the to
 description_zh: "UE5 MCP 服务端插件（68 个工具，12 个功能域）— 设计了工具分类体系和 API 接口，让 AI Agent 获得对引擎状态的一等访问权；实现了五层架构与深度反射系统集成。"
 tech: ["Unreal Engine 5", "C++", "JSON-RPC 2.0", "MCP"]
 type: "other"
+theme: "blueprint"
 featured: true
 date: 2025-08-01
 ---

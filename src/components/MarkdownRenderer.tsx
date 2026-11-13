@@ -1,12 +1,9 @@
 interface MarkdownRendererProps {
   contentHtml: string;
+  className?: string;
 }
 
-export default function MarkdownRenderer({ contentHtml }: MarkdownRendererProps) {
-  return (
-    <div
-      className="prose prose-gray max-w-none dark:prose-invert prose-headings:font-semibold prose-a:text-blue-600 dark:prose-a:text-blue-400"
-      dangerouslySetInnerHTML={{ __html: contentHtml }}
-    />
-  );
+/** Renders pre-built markdown HTML. All styling comes from CSS (`.md`, `.paper-prose`, theme files). */
+export default function MarkdownRenderer({ contentHtml, className = "md" }: MarkdownRendererProps) {
+  return <div className={className} dangerouslySetInnerHTML={{ __html: contentHtml }} />;
 }

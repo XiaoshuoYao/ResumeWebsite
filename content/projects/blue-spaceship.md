@@ -5,6 +5,7 @@ description: "A UE5 multiplayer sandbox where players modular-build spaceships a
 description_zh: "UE5 多人太空飞船建造对战沙盒 — 设计了核心玩法系统（动词系统、物质系统）、模块化飞船图结构和基于 GAS 的建造流程。"
 tech: ["Unreal Engine 5.7", "C++", "GAS", "Multiplayer"]
 type: "other"
+theme: "scifi"
 featured: true
 date: 2025-06-01
 ---

@@ -5,6 +5,7 @@ description: "A UE5 physics balloon game — designed the core game feel loop (f
 description_zh: "UE5 物理气球操控游戏 — 以策划兼技术策划身份设计了核心手感循环（力模型、多层反馈、18 态光标）、数据驱动教程框架和交互式 UI。"
 tech: ["Unreal Engine 5.4", "C++", "Lua", "Blueprint"]
 type: "other"
+theme: "fairytale"
 featured: true
 date: 2025-03-01
 ---

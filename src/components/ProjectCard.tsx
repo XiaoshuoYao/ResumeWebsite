@@ -2,57 +2,56 @@
 
 import Link from "next/link";
 import type { ProjectFrontmatter } from "@/lib/projects";
+import { resolveTheme } from "@/lib/themes";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Doodle, InkFade, InkText, InkTrack, RoughFrame } from "@/components/ink/Ink";
+import { DOODLES } from "@/components/ink/doodles";
 
 interface ProjectCardProps {
   slug: string;
   frontmatter: ProjectFrontmatter;
+  index?: number;
 }
 
-export default function ProjectCard({ slug, frontmatter }: ProjectCardProps) {
-  const { locale } = useLanguage();
+/** A project as a pencil sketch: the frame, a doodle and the words are drawn as the card scrolls in. */
+export default function ProjectCard({ slug, frontmatter, index = 0 }: ProjectCardProps) {
+  const { locale, t } = useLanguage();
+  const theme = resolveTheme(slug, frontmatter.theme);
+  const doodle = DOODLES[theme];
   const title =
-    locale === "zh" && frontmatter.title_zh
-      ? frontmatter.title_zh
-      : frontmatter.title;
+    locale === "zh" && frontmatter.title_zh ? frontmatter.title_zh : frontmatter.title;
   const description =
     locale === "zh" && frontmatter.description_zh
       ? frontmatter.description_zh
       : frontmatter.description;
 
   return (
-    <Link
-      href={`/projects/${slug}`}
-      className="group block overflow-hidden rounded-xl border border-gray-200 transition-all hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-700"
-    >
-      {frontmatter.image && (
-        <div className="aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={frontmatter.image}
-            alt={title}
-            className="h-full w-full object-cover transition-transform group-hover:scale-105"
-          />
+    <InkTrack mode="view" start={0.9} span={0.46}>
+      <Link href={`/projects/${slug}`} className="sketch-card" data-tint={theme}>
+        <RoughFrame from={0} to={0.42} seed={index * 7 + 3} />
+        <Doodle
+          className="sketch-card__doodle"
+          viewBox={doodle.viewBox}
+          paths={doodle.paths}
+          from={0.12}
+          to={0.8}
+          strokeWidth={2}
+        />
+        <div className="min-w-0 flex-1">
+          <InkText as="h3" className="sketch-card__title" text={title} from={0.2} to={0.55} />
+          <InkFade as="p" className="sketch-card__desc" from={0.5} to={0.85}>
+            {description}
+          </InkFade>
+          <InkFade className="sketch-card__tags" from={0.72} to={1}>
+            {frontmatter.tech.map((tech) => (
+              <span key={tech}>{tech}</span>
+            ))}
+          </InkFade>
         </div>
-      )}
-      <div className="p-5">
-        <h3 className="text-lg font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400">
-          {title}
-        </h3>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          {description}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {frontmatter.tech.map((t) => (
-            <span
-              key={t}
-              className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-      </div>
-    </Link>
+        <span className="sketch-card__go" aria-hidden="true">
+          {t("home.open")}
+        </span>
+      </Link>
+    </InkTrack>
   );
 }

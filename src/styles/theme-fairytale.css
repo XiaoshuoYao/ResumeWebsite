@@ -1,0 +1,439 @@
+/* ------------------------------------------------------------------ *
+ *  FAIRYTALE — Balloon
+ *  The page is the game's meadow (BalloonScene, fixed behind everything).
+ *  Scrolling walks through it while noon turns to dusk; the write-up
+ *  drifts past as passages resting on mist — no cards, no panels.
+ * ------------------------------------------------------------------ */
+
+.theme-root[data-theme="fairytale"] {
+  --bg: #dfe8fb;
+  --fg: #262545;
+  --muted: #55547a;
+  --line: rgba(38, 37, 69, 0.2);
+  --accent: #cf3d24;
+  --surface: #fffcf4;
+  --mist: 255, 252, 244;
+  --font-display: var(--font-story), var(--cjk-kai), Georgia, serif;
+  --font-body: var(--f-serif);
+  --nav-radius: 999px;
+  /* shown until the 3D world is up, and when WebGL is unavailable */
+  background: linear-gradient(#6f97ea 0%, #b9cdf6 34%, #eef1fb 58%, #a9c653 58.2%, #7fae3c 100%) fixed;
+}
+
+/* ---------- the world ---------- */
+
+.balloon-world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.balloon-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the game's cursor: a dot, and a ring that swells while it pulls the balloon */
+html.balloon-cursor-on,
+html.balloon-cursor-on a,
+html.balloon-cursor-on button {
+  cursor: none;
+}
+.balloon-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.balloon-cursor::before,
+.balloon-cursor i {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.balloon-cursor::before {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(38, 37, 69, 0.55), 0 1px 6px rgba(38, 37, 69, 0.35);
+}
+.balloon-cursor i {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(38, 37, 69, 0.3), inset 0 0 0 1px rgba(38, 37, 69, 0.3);
+  transform: translate(-50%, -50%) scale(var(--ring, 1));
+  opacity: 0.9;
+  transition: border-color 0.2s, opacity 0.2s;
+}
+.balloon-cursor[data-state="hidden"] {
+  opacity: 0;
+}
+.balloon-cursor[data-state="link"] i {
+  border-color: var(--accent, #cf3d24);
+  box-shadow: none;
+  transform: translate(-50%, -50%) scale(1.5);
+}
+@media (hover: none), (pointer: coarse) {
+  .balloon-cursor {
+    display: none;
+  }
+}
+
+/* ---------- nav / footer sit in the sky ---------- */
+
+.theme-root[data-theme="fairytale"] .site-nav {
+  background: linear-gradient(rgba(48, 62, 132, 0.5), rgba(48, 62, 132, 0));
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  --fg: #fff;
+  --muted: rgba(255, 255, 255, 0.86);
+  --line: rgba(255, 255, 255, 0.6);
+  --accent: #fff;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(38, 44, 110, 0.55);
+}
+.theme-root[data-theme="fairytale"] .site-nav__brand {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+}
+.theme-root[data-theme="fairytale"] .site-nav__menu {
+  background: rgba(48, 62, 132, 0.92);
+}
+.theme-root[data-theme="fairytale"] .site-footer {
+  z-index: 1;
+  border-top: 0;
+  background: linear-gradient(rgba(30, 26, 60, 0), rgba(30, 26, 60, 0.6));
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 6px rgba(30, 26, 60, 0.6);
+}
+.theme-root[data-theme="fairytale"] .site-footer a {
+  color: rgba(255, 255, 255, 0.86);
+}
+.theme-root[data-theme="fairytale"] .site-footer a:hover {
+  color: #fff;
+}
+
+/* ---------- opening: the title hangs in the sky ---------- */
+
+.theme-root[data-theme="fairytale"] .project-hero {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 3.6rem);
+  min-height: calc(100svh - 3.6rem);
+}
+.theme-root[data-theme="fairytale"] .project-hero__inner {
+  margin: 0;
+  max-width: 43rem;
+  padding: 1rem 1.5rem 9vh clamp(1.5rem, 7.5vw, 8rem);
+}
+.theme-root[data-theme="fairytale"] .project-hero__back,
+.theme-root[data-theme="fairytale"] .project-end a {
+  color: #fff;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.02rem;
+  text-shadow: 0 1px 8px rgba(38, 44, 110, 0.6);
+}
+.theme-root[data-theme="fairytale"] .project-hero__kicker {
+  margin-top: 2.2rem;
+  color: var(--fg);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 14px rgba(var(--mist), 0.9), 0 0 4px rgba(var(--mist), 0.7);
+}
+.theme-root[data-theme="fairytale"] .project-hero__title {
+  margin-top: 0.2rem;
+}
+.theme-root[data-theme="fairytale"] .project-hero__name {
+  margin-left: -0.04em;
+  color: #fff;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(4.4rem, 12.5vw, 11rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 3px rgba(42, 52, 124, 0.42), 0 8px 44px rgba(42, 52, 124, 0.62);
+}
+.theme-root[data-theme="fairytale"] .project-hero__sub {
+  margin-top: 0.9rem;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+  text-shadow: 0 0 16px rgba(var(--mist), 0.9), 0 0 4px rgba(var(--mist), 0.7);
+}
+.theme-root[data-theme="fairytale"] .project-hero__desc,
+.theme-root[data-theme="fairytale"] .project-hero__tech,
+.theme-root[data-theme="fairytale"] .project-hero__links {
+  position: relative;
+  max-width: 34rem;
+  color: var(--fg);
+}
+/* one soft cloud under the small print */
+.theme-root[data-theme="fairytale"] .project-hero__desc::before {
+  content: "";
+  position: absolute;
+  inset: -1.6rem -2.6rem -5.4rem -2.6rem;
+  z-index: -1;
+  border-radius: 45%;
+  background: rgba(var(--mist), 0.8);
+  filter: blur(26px);
+}
+.theme-root[data-theme="fairytale"] .project-hero__desc {
+  margin-top: 2.2rem;
+  font-size: 1.06rem;
+  line-height: 1.7;
+}
+.theme-root[data-theme="fairytale"] .project-hero__tech {
+  margin-top: 1rem;
+  gap: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+}
+.theme-root[data-theme="fairytale"] .project-hero__tech li {
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+}
+.theme-root[data-theme="fairytale"] .project-hero__tech li + li::before {
+  content: "·";
+  margin: 0 0.6rem;
+}
+.theme-root[data-theme="fairytale"] .project-hero__links a {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+/* "scroll" hint: a string hanging down */
+.theme-root[data-theme="fairytale"] .project-hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  width: 1.5px;
+  height: 3.2rem;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+  animation: balloon-hint 2.4s ease-in-out infinite;
+}
+@keyframes balloon-hint {
+  0%, 100% { transform: translateY(-6px); opacity: 0.35; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+/* ---------- the write-up: passages drifting past, left and right ---------- */
+
+.theme-root[data-theme="fairytale"] .project-body {
+  max-width: none;
+  gap: 46vh;
+  padding: 8vh clamp(1.25rem, 6.5vw, 7.5rem) 62vh;
+}
+.theme-root[data-theme="fairytale"] .project-section {
+  width: min(36rem, 100%);
+  align-self: flex-start;
+}
+.theme-root[data-theme="fairytale"] .project-section:nth-of-type(even) {
+  align-self: flex-end;
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type {
+  align-self: center;
+  width: min(58rem, 100%);
+}
+/* mist, not a card: no edge, no corner */
+.theme-root[data-theme="fairytale"] .project-section::before {
+  content: "";
+  position: absolute;
+  inset: -3.2rem -3.6rem;
+  z-index: -1;
+  border-radius: 5rem;
+  background: rgba(var(--mist), 0.84);
+  filter: blur(30px);
+}
+.theme-root[data-theme="fairytale"] .project-section::after {
+  /* a second, off-centre puff so the shape is not a rectangle */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -5.5rem;
+  right: 30%;
+  top: 22%;
+  height: 46%;
+  border-radius: 50%;
+  background: rgba(var(--mist), 0.6);
+  filter: blur(34px);
+}
+.theme-root[data-theme="fairytale"] .project-section:nth-of-type(even)::after {
+  left: 30%;
+  right: -5.5rem;
+  top: 40%;
+}
+
+.theme-root[data-theme="fairytale"] .md {
+  font-size: 1.06rem;
+  line-height: 1.82;
+}
+.theme-root[data-theme="fairytale"] .md h2 {
+  position: relative;
+  margin: 0 0 1.2rem;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+/* each passage is tied to a little balloon */
+.theme-root[data-theme="fairytale"] .md h2:first-child::before {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: 3.1rem;
+  margin: 0 0 0.5rem 0.1rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 50'%3E%3Cpath d='M12 1C5.6 1 1.4 5.8 1.4 11.6c0 6.4 5.6 11.6 9.6 14.2h2c4-2.6 9.6-7.800 9.600-14.200C22.6 5.8 18.400 1 12 1Z' fill='%23d9422a'/%3E%3Cpath d='M7 6.500C5.400 8 4.700 10 4.900 12' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.600' stroke-linecap='round'/%3E%3Cpath d='M10.600 25.600h2.800l.8 2.200h-4.400z' fill='%23b3321f'/%3E%3Cpath d='M12 27.800c-2.400 5 2.600 9 .2 14.400-1 2.300-.8 4.800.200 7' fill='none' stroke='%23262545' stroke-opacity='.6' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.theme-root[data-theme="fairytale"] .md h2 + h2,
+.theme-root[data-theme="fairytale"] .md * + h2 {
+  margin-top: 2.6rem;
+}
+.theme-root[data-theme="fairytale"] .md h3 {
+  margin: 2rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+.theme-root[data-theme="fairytale"] .md strong {
+  font-weight: 600;
+  color: #17162f;
+}
+.theme-root[data-theme="fairytale"] .md ul {
+  list-style: none;
+  padding-left: 1.3rem;
+}
+.theme-root[data-theme="fairytale"] .md ul > li {
+  position: relative;
+}
+.theme-root[data-theme="fairytale"] .md ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.15rem;
+  top: 0.72em;
+  width: 0.42rem;
+  height: 0.5rem;
+  border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+  background: var(--accent);
+}
+.theme-root[data-theme="fairytale"] .md code {
+  border-radius: 0.4em;
+  background: rgba(38, 37, 69, 0.08);
+}
+.theme-root[data-theme="fairytale"] .md pre {
+  border: 0;
+  border-radius: 1rem;
+  background: rgba(38, 37, 69, 0.07);
+}
+.theme-root[data-theme="fairytale"] .md pre code {
+  background: none;
+}
+.theme-root[data-theme="fairytale"] .md iframe,
+.theme-root[data-theme="fairytale"] .md video,
+.theme-root[data-theme="fairytale"] .md img {
+  border-radius: 1.1rem !important;
+  box-shadow: 0 24px 60px -18px rgba(38, 37, 69, 0.55);
+}
+/* the first passage: the film hangs in the sky on its own, and only the
+   overview under it rests on mist */
+.theme-root[data-theme="fairytale"] .project-section:first-of-type::before,
+.theme-root[data-theme="fairytale"] .project-section:first-of-type::after {
+  display: none;
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > h2:first-child {
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(42, 52, 124, 0.25), 0 6px 30px rgba(42, 52, 124, 0.55);
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > h2:first-child::before {
+  margin-left: auto;
+  margin-right: auto;
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ * {
+  position: relative;
+  max-width: 38rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ h2 {
+  margin-top: 5.5rem;
+}
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ *::after {
+  content: "";
+  position: absolute;
+  inset: -2.6rem -4rem;
+  z-index: -1;
+  border-radius: 4rem;
+  background: rgba(var(--mist), 0.62);
+  filter: blur(28px);
+}
+
+.theme-root[data-theme="fairytale"] .project-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5vh;
+  margin: 0;
+  text-align: center;
+}
+
+/* Chinese: Kai for the storybook voice */
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .project-hero__sub,
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .md h2,
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .md h3,
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .project-hero__back,
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .project-end a {
+  font-style: normal;
+}
+.theme-root[data-theme="fairytale"] [data-locale="zh"] .md h2 {
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 760px) {
+  .theme-root[data-theme="fairytale"] .project-hero {
+    align-items: flex-start;
+  }
+  .theme-root[data-theme="fairytale"] .project-hero__inner {
+    padding: 1.4rem 1.3rem 6vh;
+  }
+  .theme-root[data-theme="fairytale"] .project-body {
+    gap: 38vh;
+    padding: 6vh 1.3rem 30vh;
+  }
+  .theme-root[data-theme="fairytale"] .project-section,
+  .theme-root[data-theme="fairytale"] .project-section:first-of-type {
+    width: 100%;
+  }
+  .theme-root[data-theme="fairytale"] .project-section::before {
+    inset: -2.4rem -1.3rem;
+    filter: blur(20px);
+  }
+  .theme-root[data-theme="fairytale"] .project-section::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-root[data-theme="fairytale"] .project-hero::after {
+    animation: none;
+  }
+}

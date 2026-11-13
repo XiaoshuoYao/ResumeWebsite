@@ -21,6 +21,8 @@ export interface ProjectFrontmatter {
   type: "web" | "unity" | "cli" | "other";
   unityBuild?: string;
   featured?: boolean;
+  /** Visual style of the project page: paper | fairytale | scifi | comic | blueprint */
+  theme?: string;
   date: string;
 }
 

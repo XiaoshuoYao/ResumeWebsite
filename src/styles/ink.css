@@ -1,0 +1,393 @@
+/* ------------------------------------------------------------------ *
+ *  Ink — the scroll-driven "writing" primitives (src/components/ink)
+ *  Everything starts invisible and is revealed by the ink engine.
+ *  Reduced motion / no JS: everything is simply there.
+ * ------------------------------------------------------------------ */
+
+.ink-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ink-char {
+  opacity: 0;
+  transition: opacity 0.26s ease-out;
+}
+.ink-char.on {
+  opacity: 1;
+}
+.ink-fade {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+path[data-ink] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+span[data-ink] {
+  opacity: 0;
+}
+
+/* handwriting */
+.hw {
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+}
+.hw svg {
+  display: inline-block;
+  overflow: visible;
+}
+.hw-hanzi {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.hw-space {
+  display: inline-block;
+  width: 0.3em;
+}
+.hw-raw {
+  font-family: var(--f-hand);
+}
+.hw-brush {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 230;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hw-pen {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--hw-weight, 26);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* doodles */
+.doodle {
+  display: inline-block;
+  line-height: 0;
+}
+.doodle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.doodle path,
+.rough-frame path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rough-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rough-frame__ink,
+.rough-frame svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.rough-frame path {
+  stroke-width: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-char {
+    opacity: 1;
+    transition: none;
+  }
+  .ink-fade {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ink-fade-out {
+    display: none;
+  }
+  path[data-ink] {
+    stroke-dashoffset: 0 !important;
+    visibility: visible !important;
+  }
+  span[data-ink] {
+    opacity: 1 !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Home
+ * ------------------------------------------------------------------ */
+
+.home {
+  position: relative;
+}
+/* on the home page the nav floats over the sheet instead of taking space */
+.theme-root[data-page="home"] .site-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.home-hero {
+  height: 270vh;
+}
+.home-hero__stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.5rem 3rem;
+  text-align: center;
+}
+.home-hero__hanzi {
+  font-size: clamp(5rem, 19vw, 11.5rem);
+  letter-spacing: 0.04em;
+}
+.home-hero__latin {
+  margin-top: clamp(0.2rem, 1.5vw, 1rem);
+  font-size: clamp(2.8rem, 9.5vw, 6rem);
+  --hw-weight: 22;
+}
+.home-hero__rule {
+  margin-top: -0.4rem;
+  width: min(74vw, 30rem);
+  height: 14px;
+  color: var(--fg);
+}
+.home-hero__tagline {
+  margin-top: 1.6rem;
+  max-width: 44rem;
+  font-family: var(--f-hand);
+  font-size: clamp(1.45rem, 3.6vw, 2.05rem);
+  line-height: 1.25;
+  color: #4a4a52;
+}
+.home-hero__links {
+  margin-top: 2.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1rem 2.2rem;
+}
+.pen-link {
+  position: relative;
+  display: inline-block;
+  padding: 0.55rem 1.5rem 0.6rem;
+  font-family: var(--f-hand);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pen-link::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--fg);
+  opacity: 0;
+  transform: scale(0.96) rotate(-0.6deg);
+  transition: opacity 0.2s, transform 0.25s;
+}
+.pen-link:hover {
+  color: var(--bg);
+  transform: translateY(-1px) rotate(-0.6deg);
+}
+.pen-link:hover::before {
+  opacity: 1;
+  transform: none;
+}
+.pen-link:hover .rough-frame {
+  opacity: 0;
+}
+.home-hero__hint {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--f-hand);
+  font-size: 1.25rem;
+  color: #a2a2a8;
+}
+.home-hero__hint svg {
+  width: 14px;
+  height: 22px;
+  animation: hint-bob 1.8s ease-in-out infinite;
+}
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.home-section {
+  margin: 0 auto;
+  max-width: 68rem;
+  padding: 2rem 1.5rem 5rem;
+}
+.home-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.6rem;
+  margin-bottom: 2.6rem;
+}
+.home-section__title {
+  font-size: clamp(2.6rem, 6.5vw, 4rem);
+  --hw-weight: 26;
+}
+.home-section__title .hw-hanzi {
+  font-size: 0.8em;
+}
+.home-section__note {
+  font-family: var(--f-hand);
+  font-size: 1.4rem;
+  color: var(--muted);
+}
+
+.sketch-grid {
+  display: grid;
+  gap: 2.4rem;
+}
+@media (min-width: 820px) {
+  .sketch-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 3.2rem;
+  }
+  .sketch-grid > :nth-child(even) {
+    margin-top: 3.5rem;
+  }
+}
+
+.sketch-card {
+  --tint: #1c1c20;
+  position: relative;
+  display: flex;
+  gap: 1.4rem;
+  padding: 1.7rem 1.6rem 1.6rem;
+  color: var(--fg);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sketch-card[data-tint="fairytale"] { --tint: #ee6f8e; }
+.sketch-card[data-tint="scifi"] { --tint: #1f7bf2; }
+.sketch-card[data-tint="comic"] { --tint: #000; }
+.sketch-card[data-tint="blueprint"] { --tint: #e0791b; }
+.sketch-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tint) 9%, transparent);
+  opacity: 0;
+  transform: rotate(0.5deg) scale(0.985);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sketch-card:hover {
+  transform: translateY(-3px) rotate(-0.35deg);
+}
+.sketch-card:hover::before {
+  opacity: 1;
+  transform: rotate(-0.4deg);
+}
+.sketch-card__doodle {
+  flex: none;
+  width: 6.2rem;
+  height: 6.2rem;
+  color: var(--fg);
+  transition: color 0.3s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sketch-card:hover .sketch-card__doodle {
+  color: var(--tint);
+  transform: rotate(-4deg) scale(1.06);
+}
+.sketch-card__title {
+  font-family: var(--f-serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sketch-card__desc {
+  margin-top: 0.55rem;
+  font-size: 0.97rem;
+  line-height: 1.6;
+  color: #55555d;
+}
+.sketch-card__tags {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-family: var(--f-hand);
+  font-size: 1.16rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.sketch-card__tags span::before {
+  content: "#";
+  opacity: 0.55;
+}
+.sketch-card__go {
+  position: absolute;
+  right: 1.3rem;
+  bottom: 1rem;
+  font-family: var(--f-hand);
+  font-size: 1.25rem;
+  color: var(--tint);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.25s, transform 0.3s;
+}
+.sketch-card:hover .sketch-card__go {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 520px) {
+  .sketch-card {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .sketch-card__doodle {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+}
+
+.home-contact {
+  padding-bottom: 7rem;
+  text-align: center;
+}
+.home-contact__title {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+}
+.home-contact__title .hw-hanzi {
+  font-size: 0.8em;
+}
+.home-contact__links {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 2.4rem;
+  font-family: var(--f-hand);
+  font-size: 1.6rem;
+}
+.home-contact__links a {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1.5px no-repeat;
+  transition: background-size 0.35s;
+}
+.home-contact__links a:hover {
+  background-size: 100% 1.5px;
+}

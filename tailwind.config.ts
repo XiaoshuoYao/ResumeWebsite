@@ -8,9 +8,21 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Every colour / font comes from the active theme's CSS variables
+      // (see globals.css) so pages restyle themselves per project.
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        bg: "var(--bg)",
+        ink: "var(--fg)",
+        muted: "var(--muted)",
+        line: "var(--line)",
+        accent: "var(--accent)",
+        surface: "var(--surface)",
+      },
+      fontFamily: {
+        display: "var(--font-display)",
+        body: "var(--font-body)",
+        hand: "var(--f-hand)",
+        code: "var(--f-code)",
       },
     },
   },

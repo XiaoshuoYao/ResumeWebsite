@@ -6,6 +6,7 @@ description_zh: "基于 Unity 6 + URP 的短篇交互式漫画叙事体验 — �
 tech: ["Unity 6", "C#", "URP", "Shader"]
 download: "https://drive.google.com/file/d/17OX6Jz7a5P54COflkcL1pcUuQNCp04L1/view?usp=sharing"
 type: "unity"
+theme: "comic"
 featured: true
 date: 2025-01-01
 ---

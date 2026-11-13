@@ -9,10 +9,14 @@ const translations = {
     },
     home: {
       greeting: "",
-      tagline: "Technical Designer, Engineer, and more",
+      tagline: "Designer, Technical Designer, Engineer, and more",
       viewResume: "View Resume",
       seeProjects: "See Projects",
       featuredProjects: "Featured Projects",
+      hint: "scroll down — pen meets paper",
+      projectsNote: "each one opens into a world of its own",
+      contact: "Get in touch",
+      open: "open →",
     },
     projects: {
       title: "Projects",
@@ -37,10 +41,14 @@ const translations = {
     },
     home: {
       greeting: "",
-      tagline: "技术策划，工程师，也许还能做更多",
+      tagline: "策划，技术策划，工程师，也许还能做更多",
       viewResume: "\u67e5\u770b\u7b80\u5386",
       seeProjects: "\u67e5\u770b\u9879\u76ee",
       featuredProjects: "\u7cbe\u9009\u9879\u76ee",
+      hint: "\u5411\u4e0b\u6eda\u52a8\uff0c\u843d\u7b14",
+      projectsNote: "\u6bcf\u4e00\u4e2a\uff0c\u90fd\u901a\u5411\u5b83\u81ea\u5df1\u7684\u4e16\u754c",
+      contact: "\u8054\u7cfb\u6211",
+      open: "\u7ffb\u5f00 \u2192",
     },
     projects: {
       title: "\u9879\u76ee",
