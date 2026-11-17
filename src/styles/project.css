@@ -203,7 +203,8 @@
 }
 .md img,
 .md video,
-.md iframe {
+.md iframe,
+.md .video-poster {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -212,6 +213,42 @@
 .md img,
 .md video {
   height: auto;
+}
+/* A video's poster stands where the player will be until the visitor asks for
+   it (lib/videoPoster.ts): same box, same frame, and a play mark each world
+   draws its own way. */
+.md .video-poster {
+  position: relative;
+  background: #000 var(--poster) center / cover no-repeat;
+}
+.md .video-poster__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border-radius: 50%;
+  background: rgba(16, 16, 16, 0.78);
+  transition: scale 0.25s ease;
+}
+.md .video-poster__play::before {
+  content: "";
+  position: absolute;
+  left: 54%;
+  top: 50%;
+  border: solid transparent;
+  border-width: 0.72rem 0 0.72rem 1.2rem;
+  border-left-color: #fff;
+  transform: translate(-50%, -50%);
+}
+.md .video-poster:hover .video-poster__play,
+.md .video-poster:focus-visible .video-poster__play {
+  scale: 1.08;
+}
+.md .video-poster:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 .md blockquote {
   margin: 1.2rem 0;

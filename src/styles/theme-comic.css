@@ -304,6 +304,16 @@
 .theme-root[data-theme="comic"] .md img {
   filter: grayscale(1) contrast(1.08);
 }
+.theme-root[data-theme="comic"] .md .video-poster {
+  border: 3px solid #000;
+  border-radius: 0 !important;
+  filter: grayscale(1) contrast(1.08);
+}
+.theme-root[data-theme="comic"] .md .video-poster__play {
+  border: 3px solid #fff;
+  border-radius: 0;
+  background: #000;
+}
 .theme-root[data-theme="comic"] .md a {
   text-decoration-thickness: 2px;
 }

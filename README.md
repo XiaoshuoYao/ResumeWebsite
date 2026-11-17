@@ -51,6 +51,13 @@ theme: fairytale   # paper | fairytale | scifi | comic | blueprint
 
 A `---` horizontal rule in a project's Markdown starts a new section.
 
+A YouTube `<iframe>` in a write-up is shown as a poster (the video's thumbnail
+as a link to the video) and only becomes the player on click
+(`src/lib/videoPoster.ts`). A player starting up stalls rendering for about
+half a second, which showed as a hitch in the 3D scene just after a project
+opened. The poster is YouTube's `maxresdefault.jpg`, which exists for videos
+uploaded in HD.
+
 Three of the pages follow the text as it is read, so they depend on the
 write-up's structure:
 
@@ -64,6 +71,27 @@ write-up's structure:
   editor are illustrative stand-ins; the labels describing the plugin are
   quoted from the write-up (`TEXT` in the same file, English and Chinese).
 
+**Getting in and out of a project**
+
+Clicking a link that crosses between the paper pages and a project plays a
+transition that belongs to the world being entered, drawn on one full-screen 2D
+canvas (`src/components/transition/`):
+
+| Theme | The way in (`curtains.ts`) |
+| --- | --- |
+| `fairytale` | a red balloon pops up under the cursor, swells until it fills the view, then shrinks back onto the scene's own balloon |
+| `scifi` | shutters close on a line of light, the line collapses to a point, the point bursts into star streaks |
+| `comic` | marker strokes ink the sheet black, then lift in the same order |
+| `blueprint` | the card opens into an editor window that connects over MCP |
+| `paper` | (leaving a project) a fresh sheet slides up over the page |
+
+`PageTransition.tsx` owns the mechanics: it catches the click, covers the page,
+navigates underneath, waits until the project's three.js scene has drawn its
+first frames (`scenes/stage.ts`) and only then uncovers it. Every wait has a
+deadline. Reloads, deep links, back/forward, new-tab clicks and paper-to-paper
+navigation are untouched; with `prefers-reduced-motion` the transition is a
+plain colour fade.
+
 **Adding a theme**
 
 1. Add the name to `THEMES` in `src/lib/themes.ts`.
@@ -75,7 +103,11 @@ write-up's structure:
    `useThreeScene` (handles resize, DPR, pausing off-screen, reduced motion and
    cleanup) and register it in `SCENES` in `src/components/ProjectDetailContent.tsx`.
    Custom `ShaderMaterial`s need `#include <colorspace_fragment>` at the end of
-   the fragment shader.
+   the fragment shader. Add the same import to `LOADERS` in `scenes/preload.ts`
+   so the page transition can fetch it early and wait for it.
+4. Give it a way in: a painter in `CURTAINS` in
+   `src/components/transition/curtains.ts` (it must be fully opaque at the end
+   of its `cover` phase).
 
 Pages work without WebGL: the scene host gets `data-webgl="off"` and the CSS
 shows a static backdrop instead.

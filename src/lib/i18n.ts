@@ -28,6 +28,7 @@ const translations = {
       githubRepo: "GitHub Repo",
       liveDemo: "Live Demo",
       download: "Download",
+      playVideo: "Play video",
     },
     footer: {
       rights: "All rights reserved.",
@@ -60,6 +61,7 @@ const translations = {
       githubRepo: "GitHub \u4ed3\u5e93",
       liveDemo: "\u5728\u7ebf\u6f14\u793a",
       download: "\u4e0b\u8f7d",
+      playVideo: "\u64ad\u653e\u89c6\u9891",
     },
     footer: {
       rights: "\u4fdd\u7559\u6240\u6709\u6743\u5229\u3002",

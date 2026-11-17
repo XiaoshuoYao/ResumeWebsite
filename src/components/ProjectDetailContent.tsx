@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useMemo, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, type ComponentType } from "react";
+import { clearSceneReady, markSceneReady } from "@/components/scenes/stage";
 import { useLanguage } from "@/contexts/LanguageContext";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import UnityPlayer from "@/components/UnityPlayer";
 import type { Project } from "@/lib/projects";
 import { resolveTheme, type Theme } from "@/lib/themes";
+import { playPoster, posterEmbeds } from "@/lib/videoPoster";
 
 // Each project world has its own three.js scene, loaded only on its page.
 const SCENES: Partial<Record<Theme, ComponentType>> = {
@@ -42,16 +44,40 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
 
   // A horizontal rule in the markdown starts a new section; themes turn
   // sections into comic panels, HUD panels, storybook pages, graph nodes…
+  // An embedded video is a poster until it is asked for (lib/videoPoster).
+  const playLabel = t("project.playVideo");
   const sections = useMemo(
     () =>
-      contentHtml
+      posterEmbeds(contentHtml, playLabel)
         .split(/<hr\s*\/?>/i)
         .map((s) => s.trim())
         .filter(Boolean),
-    [contentHtml]
+    [contentHtml, playLabel]
   );
 
+  // A plain click on a poster plays the video in place; with a modifier key the
+  // link is left alone and opens the video on YouTube, as links do.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const poster = (e.target as Element | null)?.closest?.<HTMLElement>("a.video-poster");
+      if (poster && playPoster(poster)) e.preventDefault();
+    };
+    body.addEventListener("click", onClick);
+    return () => body.removeEventListener("click", onClick);
+  }, []);
+
   const year = new Date(frontmatter.date).getFullYear();
+
+  // a project without a scene has nothing to wait for: tell the page transition so
+  useEffect(() => {
+    if (Scene) return;
+    markSceneReady();
+    return clearSceneReady;
+  }, [Scene]);
 
   return (
     <article className="project" data-locale={locale}>
@@ -105,7 +131,7 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
         </div>
       </header>
 
-      <div className="project-body">
+      <div className="project-body" ref={bodyRef}>
         {frontmatter.type === "unity" && frontmatter.unityBuild && (
           <section className="project-section">
             <UnityPlayer buildPath={frontmatter.unityBuild} title={name} />

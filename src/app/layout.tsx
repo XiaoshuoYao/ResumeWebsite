@@ -10,6 +10,7 @@ import { fontVariables } from "./fonts";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ThemeShell from "@/components/ThemeShell";
+import PageTransition from "@/components/transition/PageTransition";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { getAllProjects } from "@/lib/projects";
 import { resolveTheme, type Theme } from "@/lib/themes";
@@ -42,6 +43,7 @@ export default function RootLayout({
             <main className="relative flex-1">{children}</main>
             <Footer />
           </ThemeShell>
+          <PageTransition projectThemes={projectThemes} />
         </LanguageProvider>
       </body>
     </html>

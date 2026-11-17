@@ -34,6 +34,12 @@
   height: 100%;
 }
 
+/* the mist behind a passage is wider than its text: on a phone it would
+   otherwise reach past the screen edge and let the page slide sideways */
+.theme-root[data-theme="fairytale"] .project {
+  overflow-x: clip;
+}
+
 /* the game's cursor: a dot, and a ring that swells while it pulls the balloon */
 html.balloon-cursor-on,
 html.balloon-cursor-on a,
@@ -349,9 +355,22 @@ html.balloon-cursor-on button {
 }
 .theme-root[data-theme="fairytale"] .md iframe,
 .theme-root[data-theme="fairytale"] .md video,
-.theme-root[data-theme="fairytale"] .md img {
+.theme-root[data-theme="fairytale"] .md img,
+.theme-root[data-theme="fairytale"] .md .video-poster {
   border-radius: 1.1rem !important;
   box-shadow: 0 24px 60px -18px rgba(38, 37, 69, 0.55);
+}
+/* the film's play button: a pale disc with the page's red on it. Pale, so it
+   does not compete with the red balloon in the picture */
+.theme-root[data-theme="fairytale"] .md .video-poster__play {
+  background: radial-gradient(circle at 34% 27%, #fff 0, #fffcf4 38%, #f3e9d4 78%, #e2d4b8 100%);
+  box-shadow: 0 20px 30px -14px rgba(38, 37, 69, 0.8), 0 0 0 0.35rem rgba(255, 252, 244, 0.28);
+}
+.theme-root[data-theme="fairytale"] .md .video-poster__play::before {
+  border-left-color: #cf3d24;
+}
+.theme-root[data-theme="fairytale"] .md .video-poster:focus-visible {
+  outline-color: #fff;
 }
 /* the first passage: the film hangs in the sky on its own, and only the
    overview under it rests on mist */
@@ -368,16 +387,19 @@ html.balloon-cursor-on button {
   margin-left: auto;
   margin-right: auto;
 }
-.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ * {
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ *,
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > .video-poster ~ * {
   position: relative;
   max-width: 38rem;
   margin-left: auto;
   margin-right: auto;
 }
-.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ h2 {
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ h2,
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > .video-poster ~ h2 {
   margin-top: 5.5rem;
 }
-.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ *::after {
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > iframe ~ *::after,
+.theme-root[data-theme="fairytale"] .project-section:first-of-type .md > .video-poster ~ *::after {
   content: "";
   position: absolute;
   inset: -2.6rem -4rem;

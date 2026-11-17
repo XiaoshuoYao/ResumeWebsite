@@ -2,6 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 import * as THREE from "three";
+import { clearSceneReady, markSceneReady } from "./stage";
 
 export interface SceneCtx {
   renderer: THREE.WebGLRenderer;
@@ -54,7 +55,8 @@ export function useThreeScene(
       });
     } catch {
       host.dataset.webgl = "off"; // CSS fallback takes over
-      return;
+      markSceneReady(); // nothing more is coming; don't keep the page transition waiting
+      return clearSceneReady;
     }
     host.dataset.webgl = "on";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -86,6 +88,7 @@ export function useThreeScene(
       last = now;
       t += dt;
       handle.update(t, dt);
+      markSceneReady(); // first frame is on screen (no-op after that)
       if (!reduced) schedule();
     };
     const schedule = () => {
@@ -135,10 +138,13 @@ export function useThreeScene(
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
 
-    if (reduced) handle.update(8, 0); // one still frame
-    else schedule();
+    if (reduced) {
+      handle.update(8, 0); // one still frame
+      markSceneReady();
+    } else schedule();
 
     return () => {
+      clearSceneReady();
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { disposeObject, useThreeScene, type SceneCtx } from "./useThreeScene";
+import { balloonHandoff } from "./stage";
 
 /**
  * Balloon — the game's own world instead of a backdrop: a wind-blown meadow
@@ -799,6 +800,8 @@ function buildScene(ctx: SceneCtx, cursorEl: HTMLElement | null) {
   const right = new THREE.Vector3();
   const up = new THREE.Vector3();
   const target = new THREE.Vector3();
+  const scr = new THREE.Vector3();
+  const onScreen = { x: 0, y: 0, r: 0, at: 0 };
   const sunDir = new THREE.Vector3();
   const prevPointer = { x: 0, y: 0, has: false };
   const mix = (pair: THREE.Color[], t: number, out: THREE.Color) => out.copy(pair[0]).lerp(pair[1], t);
@@ -963,7 +966,14 @@ function buildScene(ctx: SceneCtx, cursorEl: HTMLElement | null) {
 
     if (!started || dt === 0) {
       bPos.copy(target);
-      if (!started && !ctx.reduced) bPos.addScaledVector(up, -halfH * 1.7);
+      if (!started && !ctx.reduced) {
+        // arriving through the page transition, the balloon that filled the screen
+        // shrinks onto this one, so it is already waiting in its place in the open
+        // sky; on a plain page load it rises into view
+        const since = balloonHandoff.since;
+        balloonHandoff.since = 0;
+        if (!since || performance.now() - since > 12000) bPos.addScaledVector(up, -halfH * 1.7);
+      }
       bVel.set(0, 0, 0);
       for (let i = 0; i < NR; i++) {
         rope[i].copy(bPos).addScaledVector(up, -1.22 * R - i * SEG);
@@ -1104,6 +1114,16 @@ function buildScene(ctx: SceneCtx, cursorEl: HTMLElement | null) {
       cursorEl.style.setProperty("--ring", cursorScale.toFixed(3));
     }
 
+    // where the balloon is on screen and how big, for the page transition's hand-over
+    scr.copy(bPos).applyMatrix4(camera.matrixWorldInverse);
+    const depth = Math.max(0.1, -scr.z);
+    scr.copy(bPos).project(camera);
+    onScreen.x = (scr.x * 0.5 + 0.5) * ctx.width;
+    onScreen.y = (0.5 - scr.y * 0.5) * ctx.height;
+    onScreen.r = (R * ctx.height) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * depth);
+    onScreen.at = performance.now();
+    balloonHandoff.now = onScreen;
+
     renderer.render(scene, camera);
   };
 
@@ -1111,6 +1131,7 @@ function buildScene(ctx: SceneCtx, cursorEl: HTMLElement | null) {
     update,
     resize,
     dispose: () => {
+      if (balloonHandoff.now === onScreen) balloonHandoff.now = null;
       window.removeEventListener("pointermove", onAnyMove);
       disposeObject(scene);
       dot.dispose();

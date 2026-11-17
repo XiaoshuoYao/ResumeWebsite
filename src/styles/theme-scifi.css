@@ -455,6 +455,54 @@
   outline-offset: 6px;
   background: #000;
 }
+/* the trailer on standby: the same frame, dimmed behind scan lines, with a
+   targeting ring for a play button */
+.theme-root[data-theme="scifi"] .md .video-poster {
+  border-radius: 0 !important;
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+}
+.theme-root[data-theme="scifi"] .md .video-poster:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.theme-root[data-theme="scifi"] .md .video-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(3, 6, 15, 0) 0 2px, rgba(3, 6, 15, 0.24) 2px 3px),
+    radial-gradient(ellipse at center, rgba(3, 6, 15, 0.2), rgba(3, 6, 15, 0.66));
+  transition: opacity 0.35s ease;
+}
+.theme-root[data-theme="scifi"] .md .video-poster:hover::before,
+.theme-root[data-theme="scifi"] .md .video-poster:focus-visible::before {
+  opacity: 0.5;
+}
+.theme-root[data-theme="scifi"] .md .video-poster__play {
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem 0 0 -2.5rem;
+  border: 1px solid var(--accent);
+  background: rgba(3, 6, 15, 0.6);
+  box-shadow: 0 0 0 0.5rem rgba(91, 147, 255, 0.1), 0 0 2.2rem rgba(91, 147, 255, 0.4);
+}
+.theme-root[data-theme="scifi"] .md .video-poster__play::after {
+  content: "";
+  position: absolute;
+  inset: -1.05rem;
+  border: 1px dashed rgba(233, 238, 248, 0.5);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-root[data-theme="scifi"] .md .video-poster__play::after {
+    animation: poster-ring 22s linear infinite;
+  }
+}
+@keyframes poster-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .theme-root[data-theme="scifi"] .md th {
   border-bottom-color: rgba(233, 238, 248, 0.5);
   font-family: var(--font-display);

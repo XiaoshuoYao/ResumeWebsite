@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import type { Theme } from "@/lib/themes";
+import { isProjectPath, themeForPath, type Theme } from "@/lib/themes";
 
 interface ThemeShellProps {
   projectThemes: Record<string, Theme>;
@@ -16,9 +16,8 @@ interface ThemeShellProps {
  */
 export default function ThemeShell({ projectThemes, children }: ThemeShellProps) {
   const pathname = usePathname() ?? "/";
-  const match = pathname.match(/^\/projects\/([^/]+)/);
-  const theme: Theme = (match && projectThemes[decodeURIComponent(match[1])]) || "paper";
-  const page = pathname === "/" ? "home" : match ? "project" : "page";
+  const theme = themeForPath(pathname, projectThemes);
+  const page = pathname === "/" ? "home" : isProjectPath(pathname) ? "project" : "page";
 
   return (
     <div className="theme-root" data-theme={theme} data-page={page}>
