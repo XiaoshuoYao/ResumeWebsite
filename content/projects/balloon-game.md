@@ -1,12 +1,13 @@
 ---
 title: "Balloon — Physics-Based Balloon Control Game"
 title_zh: "Balloon — 物理气球操控模拟游戏"
-description: "A UE5 physics balloon game — designed the core game feel loop (force model, feedback layers, 18-state cursor), data-driven tutorial framework, and interactive UI as game & technical designer."
-description_zh: "UE5 物理气球操控游戏 — 以策划兼技术策划身份设计了核心手感循环（力模型、多层反馈、18 态光标）、数据驱动教程框架和交互式 UI。"
-tech: ["Unreal Engine 5.4", "C++", "Lua", "Blueprint"]
+description: "A UE5 poetic physics adventure (20+ team) — worked as Technical Designer on force-driven balloon controls, designed and built a second swipe traversal mode from playtest findings, and delivered a zero-code DataTable tutorial tool for designers."
+description_zh: "UE5 物理气球操控游戏（20+ 人团队）— 担任技术策划，参与物理操控手感与相机反馈开发，基于试玩反馈设计并落地第二套鼠标滑动操控模式，独立构建策划零代码教程系统。"
+tech: ["Unreal Engine 5", "C++", "Lua", "Blueprint"]
 type: "other"
+theme: "fairytale"
 featured: true
-date: 2025-03-01
+date: 2025-05-01
 ---
 
 ## Project Video
@@ -15,51 +16,45 @@ date: 2025-03-01
 
 ## Overview
 
-A physics-based balloon control simulation built with Unreal Engine 5.4. As the **game designer and technical designer**, I owned the full design-to-implementation pipeline: defining how the balloon should *feel* as a design concept, then translating that vision into force models, feedback systems, and interaction frameworks. Every system below started as a design decision before becoming code.
+*Balloon* is a third-person poetic physics adventure built in Unreal Engine 5 by a **20+ person team**. Stripping away traditional HUD clutter, the game relies on a physically simulated balloon — shaped by wind currents, buoyancy, and string tension — as both its core control verb and emotional anchor.
+
+**My Role**: As **Technical Designer**, I focused on two areas: co-developing the force-driven balloon feel and camera feedback — including designing and implementing a second traversal control mode in response to playtest findings — and building a DataTable-driven tutorial framework that let designers iterate onboarding flows with zero programmer intervention.
 
 ---
 
-## Balloon Game Feel Design
+## Force-Driven Feel & Playtest Iteration
 
-The central design challenge: how to make a balloon feel "alive" and responsive without sacrificing physics authenticity.
+**Forces Instead of Hard Positioning**: To keep the balloon feeling alive in the player's hands, controls never override position directly. Instead, a state machine shifts continuous attractive forces and damping profiles across movement phases so crosswinds, collisions, and string tension remain active at all times, reinforced by velocity-driven camera bob, tilt, and FOV shifts.
 
-**Design Decision — Force-Driven, Not Kinematic**: Instead of directly controlling balloon position, I used continuous attractive forces so the balloon always remains part of the physics world — wind, collisions, and gravity still affect it even while the player is controlling it.
-
-**Multi-Layer Feedback Loop**: Game feel isn't just physics — it's the full sensory chain. I designed a layered feedback system where balloon state drives camera effects (bob, roll, FOV), cursor behavior, Niagara particles, and audio simultaneously, giving each interaction a cohesive feel.
-
-**Design Iteration**: The initial control scheme only supported dragging the rope beneath the balloon, using inertia to pull the whole assembly. Playtesting revealed that long-distance traversal across the map felt slow and fatiguing. Following the project's "lightweight, intuitive control" design guideline, I designed and implemented a second control mode based on mouse swiping — swipe direction and force map directly to the balloon's thrust vector, preserving the physics-driven feel while dramatically improving fluidity for large-scale movement. Playtest validation confirmed a significant improvement in traversal experience.
+**Playtest-Driven Second Control Mode**: Early builds only allowed dragging the hanging string and using momentum to tug the balloon along. Playtesting exposed a clear pain point: across wide map traversal sections, repeated short rope drags felt slow and tiring on the wrist. Following our goal of lightweight, intuitive controls, I designed and built a **second mouse-swipe control mode** — mapping swipe direction and stroke length to smooth thrust while keeping full wind and collision physics intact.
 
 ---
 
-## Cursor as Core Feedback
+## Cursor as HUD-Free Feedback
 
-A key design insight: in a balloon manipulation game, the cursor **is** the primary feedback channel, not the HUD.
+With conventional meters removed to keep the painterly frame clean, **the cursor itself acts as the player's primary tactile readout**.
 
-I designed an **18-state cursor system** where each interaction scenario (hover, hold, swipe, reversal, etc.) has its own visual treatment. Two rendering modes — procedural circles for smooth interpolation, and sprite frames for art-driven expression — can be hot-swapped to explore different visual directions.
-
-The cursor also drives **Niagara particles** whose density scales with swipe force, reinforcing the player's sense of control.
+Across hover, hold, swipe, and directional reversal states, the cursor shifts smoothly across animated ring and sprite states while scaling particle density with swipe force — letting players read tension and impulse right where they are already looking.
 
 ---
 
-## Data-Driven Tutorial System
+## Zero-Code DataTable Tutorial System
 
-**Problem**: Tutorial steps were initially hardcoded, making iteration slow and requiring programmer involvement for every change.
+**Bottleneck**: Early onboarding steps were hardcoded, meaning every tweak to prompt timing, trigger rules, or teaching animations required engineering turnaround and slowed level iteration.
 
-**Solution**: I built a DataTable-driven tutorial framework where designers can configure everything — trigger conditions, completion conditions, widget types, viewport detection parameters — without touching code. New tutorial steps are added entirely through DataTable rows.
-
-Key design choices:
-- **Dual-subsystem architecture** separating behavior detection from flow control, communicating through EventHub — keeping tutorial logic from invading gameplay code
-- **AND/OR condition combinators** supporting both "do A then B" and "do either A or B" teaching scenarios
-- **Three custom teaching widgets** (text overlay, animated drag demo, PNG sequences) covering different instructional needs
+**Solution**: I designed and built a **DataTable-driven tutorial framework** that gave designers full ownership of onboarding pacing without touching code:
+- **Decoupled from core movement** — separates player action detection from step progression via an event bus so tutorial rules never tangle with physics code
+- **Flexible AND / OR condition rules** — supports compound multi-action checks as well as alternative input paths straight from table rows
+- **Configurable viewport checks & teaching widgets** — lets designers bind screen-area look checks, world-tracking prompts, and animated drag demonstrations purely through configuration
 
 ---
 
-## Opening Cinematic
+## Physics-Blended Opening Sequence
 
-Designed a hybrid cinematic combining physics simulation with Sequencer — the opening uses real physics (constraint fracture, wind forces, NPC AI pickup) rather than pure keyframe animation, making it feel organic and connected to the gameplay world.
+Rather than locking the intro into rigid keyframed animation, the opening blends live physics directly into camera transitions: rising wind snaps the balloon's tether, carries it tumbling across the ground, and cues an NPC pickup that flows seamlessly into Level 1.
 
 ---
 
-## Interactive Main Menu
+## Interactive Physics Main Menu
 
-The main menu balloon is physically interactive — players can drag it, and breaking the constraint triggers the game start. This teaches core controls at zero cost before gameplay begins, embodying the design principle of **"show, don't tell"** — a deliberate onboarding design that removes the barrier between menu and gameplay.
+Onboarding starts on the title screen itself: the menu balloon hangs from a live physical tether that players can grab and pull. Tugging hard enough to snap the string launches straight into the journey — teaching string tension through direct play before a single prompt appears.

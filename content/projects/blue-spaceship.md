@@ -1,10 +1,11 @@
 ---
 title: "BLUE — Multiplayer Spaceship Building & Combat"
 title_zh: "BLUE — 多人太空飞船建造与对战"
-description: "A UE5 multiplayer sandbox where players modular-build spaceships and fight in 6DoF combat — designed the core gameplay systems (Verb System, Matter System), modular ship graph, and GAS-based build workflow."
-description_zh: "UE5 多人太空飞船建造对战沙盒 — 设计了核心玩法系统（动词系统、物质系统）、模块化飞船图结构和基于 GAS 的建造流程。"
-tech: ["Unreal Engine 5.7", "C++", "GAS", "Multiplayer"]
+description: "A UE5 multiplayer spaceship-building combat sandbox (30+ team) — led core rule design (atomic Verb System, physical Matter System) and co-implemented graph-based modular assembly and authoritative multiplayer build sync."
+description_zh: "UE5 多人太空飞船建造对战沙盒（30+ 人团队）— 主导核心规则设计（原子化动词系统、物理化物质系统），并参与实现基于图结构的模块化拼装与联机同步流程。"
+tech: ["Unreal Engine 5", "C++", "GAS", "Multiplayer"]
 type: "other"
+theme: "scifi"
 featured: true
 date: 2025-06-01
 ---
@@ -15,98 +16,74 @@ date: 2025-06-01
 
 ## Overview
 
-BLUE is a **multiplayer sandbox game centered on spaceship engineering and combat**. Players rapidly assemble and iterate ship designs using modular parts in an intuitive building system, then bring them into physics-driven 6DoF space battles. During combat, players can re-enter build mode at any time — salvaging, rebuilding, deploying drones and missiles on the fly — turning every engagement into a live design verification and upgrade cycle.
+BLUE is a **multiplayer spaceship-building and 6DoF combat sandbox** built in Unreal Engine 5 by a **30+ person team**. Players snap together modular ships, fly them into physics-driven space battles, and drop back into build mode mid-fight to salvage wreckage, reshape hulls, or improvise missiles and drones on the fly — turning every skirmish into live design iteration.
 
-As the **game designer and technical designer**, I was responsible for both the high-level gameplay system design and the technical implementation — from defining the core combat-building loop to choosing the right data structures and networked workflows.
+**My Role**: As **System Designer & Technical Designer**, I led core gameplay rule design (the Verb System and Matter System) and co-implemented the graph-based modular ship assembly, authoritative multiplayer build workflow, and client build state machine.
 
 ---
 
 ## Core Gameplay Design
 
-### Verb System — Intent-Driven Modular Behaviors
+### Verb System — Emergent Tactics from Simple Parts
 
-**Design Goal**: Let players create complex emergent behaviors (auto-turrets, tracking weapons, guided missiles) from a small set of simple, composable parts.
+**Design Goal**: Let players invent auto-turrets, homing missiles, and sensor rigs out of a few readable building blocks rather than memorizing dozens of single-purpose weapons.
 
-The Verb System decomposes ship functionality into atomic **behavior modules** mapped to fundamental actions: **See / Aim / Move / Fire / Detect**. Each module does one thing. Players combine these "verb parts" to produce emergent systems:
-- **See + Aim + Fire** → auto-turret that acquires and engages targets
-- **Detect + Move + Fire** → homing missile
-- **See + Aim** → tracking camera / sensor array
+Ship capabilities are broken down into five atomic behavior parts: **See / Aim / Move / Fire / Detect**. Each part does one clear job, while combining them creates emergent systems:
+- **See + Aim + Fire** → an automated turret that spots, tracks, and engages targets
+- **Detect + Move + Fire** → a self-guiding homing missile detached from the hull
+- **See + Aim** → a target-tracking camera or sensor array
 
-This approach keeps the learning curve low (each part is self-explanatory) while enabling deep combinatorial expression — a hallmark of sandbox design.
+Individual parts stay effortless to learn while unlocking deep sandbox creativity.
 
-### Matter System — Unified Physics Rules
+### Matter System — Physical Damage Instead of HP Bars
 
-**Design Goal**: Replace abstract HP bars with readable, physical damage propagation that creates natural rock-paper-scissors dynamics.
+**Design Goal**: Replace abstract hull HP bars with physical damage propagation so ship layout naturally shapes offense-defense trade-offs and reduces manual spreadsheet balancing.
 
-The Matter System governs all damage and system interactions through **three unified physical domains**:
-- **Kinetic** — structural impact, penetration, fragmentation
-- **Thermal** — heat buildup, radiator management, meltdown cascades
-- **Electromagnetic** — power grids, EMP disruption, sensor interference
+All damage and subsystem interactions run through **three unified physical domains** propagating across connected parts:
+- **Kinetic** — localized impact, armor penetration, and joint fracture
+- **Thermal** — heat conduction across neighbors, radiator placement, and overheat cascades
+- **Electromagnetic** — power grid routing, EMP disruption, and sensor interference
 
-### Design Philosophy
+### Guiding Principles
 
-The overall experience follows two guiding principles:
-- **Intuition over realism** — physics feel right but don't punish; players grasp systems through play, not manuals
-- **Sandbox over competitive** — encourage unexpected, creative, even absurd ship designs; the fun is in the explosion, the collapse, and the comeback
-
----
-
-## Modular Ship System — Graph-Based Design
-
-**Design Problem**: How to represent a spaceship made of dynamically assembled parts that can be built, rearranged, and broken apart in real-time?
-
-**Why a Graph, Not a Tree**: Parts can connect on multiple faces in many-to-many relationships — a tree can't express this. I used a graph (DAG) where vertices are parts and edges are connections. This naturally supports:
-- Cyclic connections and branching structures
-- Automatic fracture detection when a part is destroyed (via connected component analysis — if the graph splits into disconnected subgraphs, the ship physically separates)
-- Port-level connections (each part face has named ports for precise attachment)
-
-**Network Sync Strategy**: Since building/dismantling happens at most a few times per second (not per-frame), I chose full replication over incremental sync — simpler to implement, no state inconsistency risks, and the graph is bounded in size. This was a pragmatic trade-off of complexity vs. robustness.
+- **Intuition over simulation complexity** — physics rules exist to produce readable cause-and-effect learned through play rather than manuals
+- **Sandbox expression over rigid meta** — celebrate inventive, unconventional ship layouts where partial collapse, field repairs, and sudden comebacks steal the show
 
 ---
 
-## Build Workflow Design
+## Graph-Based Modular Ship Structure
 
-The build confirmation flow was designed to balance **responsive feel** with **multiplayer consistency**:
+Because ship parts can connect across multiple faces in loops and branches, a parent-child tree cannot represent reinforced hulls. Instead, each ship is modeled as a **graph** where vertices are parts and edges bind attachment ports to physical joints.
 
-1. **Client-side preview** — holographic part snaps and aligns instantly (pure local, zero latency)
-2. **Server validation** — placement legality check, material cost verification
-3. **Authoritative confirmation** — server merges graphs, generates physics constraints, broadcasts to all clients
-
-The holographic preview system gives the player immediate visual feedback, so the RPC round-trip latency becomes imperceptible. Players feel like they're building instantly, while the server maintains authoritative control.
-
-**Two build modes** serve different use cases:
-- **Standalone** (from part registry): creates new part, deducts materials, uses pooling for zero-delay response
-- **Tracking** (dragging existing part): repositions without material cost
+This single choice supports looped structural bracing, clean save-file serialization, and instant mid-combat fracture checks. Since attaching or removing parts happens at human pacing rather than every frame, syncing the full graph state keeps multiplayer rock-solid without fragile delta-sync edge cases.
 
 ---
 
-## GAS Build State Machine
+## Responsive Yet Authoritative Multiplayer Building
 
-**Design Problem**: The build mode has 5 distinct states (Flight / Free / Selected / Attaching / Deletion), each with different input handling, visual feedback, and available actions. How to organize this cleanly?
+Allowing live construction mid-battle requires snappy local controls without letting clients desync:
 
-**Why GAS Over Enum+Switch**: I used the Gameplay Ability System not for its networking features (build states are purely local), but for its **architectural benefits**:
-- Each state is a self-contained Ability — adding new states doesn't touch existing code
-- Built-in event dispatch via GameplayTags eliminates manual event routing
-- Input blocking managed through GameplayEffects — activate/deactivate states automatically handles input context
-- External systems query state via Tag matching, keeping coupling minimal
+1. **Instant local preview** — holographic parts snap and check placement legality locally with zero network lag
+2. **Server-authoritative confirmation** — confirming a placement sends a request to the server, which validates cost and geometry, merges the ship graph, and broadcasts the new joint to all players
 
-**Key boundary design**: GAS handles the "experience layer" (preview, snapping, visual feedback) while all actual state changes (part creation, deletion, graph merging) go through Server RPCs. Clean separation of interaction and authority.
+The same flow cleanly supports both spawning new parts from the catalog and dragging existing hull parts onto new ports at no extra cost.
 
 ---
 
-## Snap & Attachment System
+## Client Five-State Build Flow
 
-The attachment algorithm translates mouse input into precise part placement:
-- **Voronoi snapping** for position — mouse UV on the target port surface snaps to the nearest valid attachment point
-- **4-way roll snapping** with cooldown to prevent jitter
-- **Real-time validity feedback** — convex hull boundary + collision overlap checks, with visual indicators showing valid/invalid placement
+Construction moves across five distinct phases — **Flight, Free Browse, Part Selected, Port Snapping, and Deletion** — each with its own cursor behavior, HUD cues, and flight-input suppression.
 
-This was heavily iteration-driven — the snap distances, cooldown timings, and visual feedback were tuned through extensive playtesting.
+Organizing each phase as an independent event-driven state keeps interaction logic modular and enforces a clean architectural boundary: **the client state machine owns high-frequency visual preview and feel, while every real structural change goes through server confirmation**.
 
 ---
 
-## Ship Fracture & Pooling
+## Port Snapping & Placement Feel
 
-When a part is destroyed mid-combat, the graph runs **connected component detection** — if the remaining parts form disconnected subgraphs, the ship physically splits into separate entities. This emergent behavior comes naturally from the graph data structure.
+To make 3D part placement fast and effortless with a mouse, surface attachment combines **nearest-site snapping on port faces**, **90° rotational alignment with anti-jitter cooldowns**, and **instant hologram color cues** distinguishing legal placements from collisions — all tuned iteratively across team playtests.
 
-A **pooling system** pre-generates ship instances so rapid building has zero-latency response — important for the flow of combat-building gameplay.
+---
+
+## Mid-Combat Fracture & Part Pooling
+
+Whenever an explosion destroys a part or snaps a joint, the server checks connectivity across the ship graph. Any section cut off from the command module automatically breaks away as an independent drifting wreck — making mid-ship severing a natural result of the graph structure. In the background, an instance pool pre-warms common parts so rapid consecutive placements stay smooth.

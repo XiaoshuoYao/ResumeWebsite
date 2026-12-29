@@ -15,11 +15,13 @@ export default function Navbar() {
     { href: "/resume", label: t("nav.resume") },
     { href: "/projects", label: t("nav.projects") },
   ];
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/80">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link href="/" className="text-xl font-bold tracking-tight">
+    <nav className="site-nav">
+      <div className="site-nav__inner">
+        <Link href="/" className="site-nav__brand">
           Xiaoshuo Yao
         </Link>
 
@@ -29,57 +31,28 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`text-sm font-medium transition-colors hover:text-blue-600 dark:hover:text-blue-400 ${
-                pathname === link.href
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-300"
-              }`}
+              className="site-nav__link"
+              aria-current={isActive(link.href) ? "page" : undefined}
             >
               {link.label}
             </Link>
           ))}
-          <button
-            onClick={toggleLocale}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
-            aria-label="Toggle language"
-          >
+          <button onClick={toggleLocale} className="site-nav__lang" aria-label="Toggle language">
             {locale === "en" ? "中文" : "EN"}
           </button>
         </div>
 
         {/* Mobile controls */}
         <div className="flex items-center gap-3 md:hidden">
-          <button
-            onClick={toggleLocale}
-            className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium transition-colors hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
-            aria-label="Toggle language"
-          >
+          <button onClick={toggleLocale} className="site-nav__lang" aria-label="Toggle language">
             {locale === "en" ? "中文" : "EN"}
           </button>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <button onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu" aria-expanded={isOpen}>
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M4 7h16M4 12h16M4 17h16" />
               )}
             </svg>
           </button>
@@ -88,16 +61,12 @@ export default function Navbar() {
 
       {/* Mobile nav */}
       {isOpen && (
-        <div className="border-t border-gray-200 px-6 py-4 dark:border-gray-800 md:hidden">
+        <div className="site-nav__menu md:hidden">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`block py-2 text-sm font-medium transition-colors hover:text-blue-600 dark:hover:text-blue-400 ${
-                pathname === link.href
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-gray-600 dark:text-gray-300"
-              }`}
+              aria-current={isActive(link.href) ? "page" : undefined}
               onClick={() => setIsOpen(false)}
             >
               {link.label}

@@ -20,7 +20,14 @@ export interface ProjectFrontmatter {
   image?: string;
   type: "web" | "unity" | "cli" | "other";
   unityBuild?: string;
+  /** Path to a self-contained browser/WebGL build under public/, e.g. "/demos/aeolian" */
+  webDemo?: string;
+  webDemoPoster?: string;
+  /** Optional accent colour for the 35mm slide mount stripe */
+  tint?: string;
   featured?: boolean;
+  /** Visual style of the project page: paper | fairytale | scifi | comic | blueprint */
+  theme?: string;
   date: string;
 }
 

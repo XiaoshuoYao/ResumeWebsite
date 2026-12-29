@@ -1,0 +1,389 @@
+/* ------------------------------------------------------------------ *
+ *  COMIC — Unwaking
+ *  A black manga page. White panels are live 3D viewports (ComicScene),
+ *  captions are typewritten slips, body sections are more panels.
+ * ------------------------------------------------------------------ */
+
+.theme-root[data-theme="comic"] {
+  --bg: #000;
+  --fg: #fff;
+  --muted: #b4b4b4;
+  --line: #3d3d3d;
+  --accent: #fff;
+  --surface: #fff;
+  --font-display: var(--font-typewriter), var(--font-comic-cjk), "Courier New", var(--cjk-serif), monospace;
+  --font-body: var(--f-serif);
+  --nav-radius: 0;
+  --stage-h: clamp(680px, calc(100vh - 3.5rem), 920px);
+}
+.theme-root[data-theme="comic"] .site-nav {
+  background: rgba(0, 0, 0, 0.86);
+}
+.theme-root[data-theme="comic"] .site-nav__link,
+.theme-root[data-theme="comic"] .site-nav__lang {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+}
+
+/* ---------- the page of panels ---------- */
+
+.comic-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--stage-h);
+  overflow: hidden;
+}
+.comic-stage__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.comic-stage__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.comic-panel {
+  position: absolute;
+  background: #fff;
+}
+/* no WebGL: panels stay as screentone-shaded paper */
+.comic-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#000 1px, transparent 1.5px) 0 0 / 7px 7px;
+  -webkit-mask-image: linear-gradient(160deg, transparent 35%, #000);
+  mask-image: linear-gradient(160deg, transparent 35%, #000);
+  opacity: 0.55;
+}
+.comic-panel--a {
+  left: 4.5%;
+  top: 7.5%;
+  width: 54.5%;
+  height: 50%;
+}
+.comic-panel--b {
+  left: 63%;
+  top: 0;
+  width: 14%;
+  height: 49%;
+}
+.comic-panel--c {
+  left: 63%;
+  top: 54.5%;
+  width: 32.5%;
+  height: 40%;
+}
+.comic-stage::after {
+  /* an empty panel bleeding off the page edge */
+  content: "";
+  position: absolute;
+  left: 81%;
+  right: 0;
+  top: 9%;
+  height: 40%;
+  background: #fff;
+}
+
+.theme-root[data-theme="comic"] .project-hero {
+  min-height: var(--stage-h);
+  pointer-events: none;
+}
+.theme-root[data-theme="comic"] .project-hero__inner {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  max-width: none;
+  width: 59%;
+  padding: calc(var(--stage-h) * 0.525) 0 2rem 4.5%;
+  pointer-events: none;
+}
+.theme-root[data-theme="comic"] .project-hero__inner > * {
+  pointer-events: auto;
+}
+.theme-root[data-theme="comic"] .project-hero__back {
+  position: absolute;
+  top: calc(var(--stage-h) * 0.022);
+  left: 4.5vw;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: #fff;
+}
+.theme-root[data-theme="comic"] [data-locale="zh"] .project-hero__back,
+.theme-root[data-theme="comic"] [data-locale="zh"] .project-end a {
+  /* the display CJK face closes up 回 into a solid block at link size */
+  font-family: var(--font-typewriter), "Courier New", var(--cjk-serif), serif;
+  font-size: 1rem;
+}
+.theme-root[data-theme="comic"] .project-hero__kicker {
+  display: inline-flex;
+  margin: 0 0 -1px 1.4rem;
+  padding: 0.3rem 0.8rem 0.2rem;
+  background: #000;
+  outline: 1.5px solid #fff;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  transform: rotate(-1.2deg);
+  transform-origin: left bottom;
+}
+.theme-root[data-theme="comic"] .project-hero__title {
+  margin: 0;
+  display: table;
+  padding: 1.1rem 1.8rem 0.9rem;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 7px 7px 0 #000, 7px 7px 0 1.5px #fff;
+  transform: rotate(-1.2deg);
+  transform-origin: left top;
+}
+.theme-root[data-theme="comic"] .project-hero__name {
+  font-size: clamp(2.8rem, 6.4vw, 5rem);
+  letter-spacing: 0.01em;
+}
+.theme-root[data-theme="comic"] .project-hero__sub {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  color: #000;
+}
+.theme-root[data-theme="comic"] .project-hero__desc {
+  margin: 1.5rem 0 0 2.2rem;
+  max-width: 37rem;
+  padding: 0.85rem 1.15rem;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.93rem;
+  line-height: 1.6;
+  transform: rotate(0.5deg);
+}
+.theme-root[data-theme="comic"] .project-hero__tech {
+  margin: 1.3rem 0 0 2.2rem;
+  gap: 0.2rem 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+}
+.theme-root[data-theme="comic"] .project-hero__tech li {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: #fff;
+}
+.theme-root[data-theme="comic"] .project-hero__tech li + li::before {
+  content: "/";
+  margin: 0 0.7rem;
+  color: #777;
+}
+.theme-root[data-theme="comic"] .project-hero__links {
+  margin: 1.2rem 0 0 2.2rem;
+}
+.theme-root[data-theme="comic"] .project-hero__links a {
+  padding: 0.5rem 1.1rem 0.4rem;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.theme-root[data-theme="comic"] .project-hero__links a::before {
+  content: "→ ";
+}
+.theme-root[data-theme="comic"] .project-hero__links a:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 #777;
+}
+
+/* ---------- body: every section is a panel ---------- */
+
+.theme-root[data-theme="comic"] .project-body {
+  max-width: 66rem;
+  gap: 1.5rem;
+  padding-top: 2.5rem;
+}
+.theme-root[data-theme="comic"] .project-section {
+  padding: 2.6rem 2.8rem 2.8rem;
+  background: #fff;
+  color: #101010;
+  overflow: hidden;
+}
+.theme-root[data-theme="comic"] .project-section:nth-of-type(odd) {
+  margin-right: 8%;
+}
+.theme-root[data-theme="comic"] .project-section:nth-of-type(even) {
+  margin-left: 8%;
+}
+.theme-root[data-theme="comic"] .project-section:nth-of-type(3n) {
+  margin-left: 3%;
+  margin-right: 3%;
+}
+/* screentone in one corner */
+.theme-root[data-theme="comic"] .project-section::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 240px;
+  height: 170px;
+  pointer-events: none;
+  background: radial-gradient(#000 1.1px, transparent 1.6px) 0 0 / 7px 7px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 55%, #000);
+  mask-image: linear-gradient(135deg, transparent 55%, #000);
+  opacity: 0.5;
+}
+.theme-root[data-theme="comic"] .md {
+  position: relative;
+  z-index: 1;
+  --accent: #000;
+  --line: #000;
+  --muted: #555;
+  --fg: #101010;
+}
+.theme-root[data-theme="comic"] .md h2 {
+  display: table;
+  margin: -0.4rem 0 1.5rem -0.6rem;
+  padding: 0.5rem 1rem 0.35rem;
+  background: #000;
+  color: #fff;
+  font-size: 1.32rem;
+  letter-spacing: 0.02em;
+  transform: rotate(-0.8deg);
+}
+.theme-root[data-theme="comic"] .md h3 {
+  display: table;
+  margin-top: 2.2rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 3px solid #000;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 400;
+}
+.theme-root[data-theme="comic"] .md ul {
+  list-style: none;
+  padding-left: 1.5rem;
+}
+.theme-root[data-theme="comic"] .md ul > li {
+  position: relative;
+}
+.theme-root[data-theme="comic"] .md ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.4rem;
+  top: 0.8em;
+  width: 0.8rem;
+  height: 2.5px;
+  background: #000;
+}
+.theme-root[data-theme="comic"] .md code {
+  border: 1px solid #000;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-display);
+}
+.theme-root[data-theme="comic"] .md pre {
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+}
+.theme-root[data-theme="comic"] .md pre code {
+  border: 0;
+}
+.theme-root[data-theme="comic"] .md img,
+.theme-root[data-theme="comic"] .md video,
+.theme-root[data-theme="comic"] .md iframe {
+  border: 3px solid #000;
+  border-radius: 0 !important;
+  background: #000;
+}
+.theme-root[data-theme="comic"] .md img {
+  filter: grayscale(1) contrast(1.08);
+}
+.theme-root[data-theme="comic"] .md .video-poster {
+  border: 3px solid #000;
+  border-radius: 0 !important;
+  filter: grayscale(1) contrast(1.08);
+}
+.theme-root[data-theme="comic"] .md .video-poster__play {
+  border: 3px solid #fff;
+  border-radius: 0;
+  background: #000;
+}
+.theme-root[data-theme="comic"] .md a {
+  text-decoration-thickness: 2px;
+}
+.theme-root[data-theme="comic"] .md th {
+  border-bottom: 2.5px solid #000;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.theme-root[data-theme="comic"] .project-end a {
+  font-family: var(--font-display);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .theme-root[data-theme="comic"] .project {
+    display: flex;
+    flex-direction: column;
+  }
+  .comic-stage {
+    position: relative;
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 12px;
+    padding: 12px 12px 0;
+  }
+  .comic-stage::after {
+    display: none;
+  }
+  .comic-panel {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+  .comic-panel--a {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 11;
+  }
+  .comic-panel--b,
+  .comic-panel--c {
+    aspect-ratio: auto;
+    height: 46vw;
+  }
+  .theme-root[data-theme="comic"] .project-hero {
+    min-height: 0;
+  }
+  .theme-root[data-theme="comic"] .project-hero__inner {
+    width: auto;
+    padding: 1.6rem 1.1rem 1rem;
+  }
+  .theme-root[data-theme="comic"] .project-hero__back {
+    position: static;
+    display: block;
+    margin-bottom: 1.2rem;
+  }
+  .theme-root[data-theme="comic"] .project-hero__desc,
+  .theme-root[data-theme="comic"] .project-hero__tech,
+  .theme-root[data-theme="comic"] .project-hero__links {
+    margin-left: 0.4rem;
+  }
+  .theme-root[data-theme="comic"] .project-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .theme-root[data-theme="comic"] .project-section,
+  .theme-root[data-theme="comic"] .project-section:nth-of-type(n) {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1.8rem 1.3rem 2rem;
+  }
+}

@@ -1,0 +1,598 @@
+/* ------------------------------------------------------------------ *
+ *  BLUE
+ *  The page is the game's trailer with its flight manual laid over it:
+ *  one ship hangs in front of the light for the whole read (BlueScene)
+ *  and changes state with every passage. The write-up is a single column
+ *  set directly on space — no panels — and a letterbox strip at the
+ *  bottom names the passage being read.
+ * ------------------------------------------------------------------ */
+
+.theme-root[data-theme="scifi"] {
+  --bg: #03060f;
+  --fg: #e9eef8;
+  --muted: #8f9cb8;
+  --line: rgba(233, 238, 248, 0.16);
+  --accent: #5b93ff;
+  --surface: transparent;
+  --peach: #ffc9a3;
+  --gutter: clamp(1.25rem, 6vw, 6.5rem);
+  --strip: 3rem;
+  --font-display: var(--font-film), var(--font-tech-cjk), var(--cjk-sans), sans-serif;
+  --font-body: var(--font-film-body), var(--cjk-sans), system-ui, sans-serif;
+  font-family: var(--font-body);
+  padding-bottom: var(--strip);
+}
+.theme-root[data-theme="scifi"] ::selection {
+  background: var(--accent);
+  color: #03060f;
+}
+
+/* ---------- the film ---------- */
+
+.blue-space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* what is left when WebGL is not available: the light, and nothing in front of it */
+  background:
+    radial-gradient(circle at 72% 46%, rgba(255, 236, 214, 0.9) 0, rgba(255, 201, 163, 0.28) 4%, rgba(59, 123, 255, 0.2) 18%, transparent 46%),
+    #03060f;
+}
+.blue-space canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the side the text is set on stays dark */
+.blue-space::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(3, 6, 15, 0.9) 0%, rgba(3, 6, 15, 0.74) 30%, rgba(3, 6, 15, 0.2) 52%, rgba(3, 6, 15, 0) 66%);
+}
+
+/* callouts drawn over the ship */
+.blue-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blue-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.blue-label i {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: rgba(3, 6, 15, 0.5);
+}
+.blue-label u {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(233, 238, 248, 0.7);
+  transform-origin: 0 50%;
+}
+.blue-label span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 10px #03060f, 0 0 3px #03060f;
+}
+.blue-label--wide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1.1rem;
+  width: 1px;
+  height: 1.1rem;
+  background: rgba(233, 238, 248, 0.7);
+}
+.blue-label--wide span {
+  left: 0;
+  top: -1.9rem;
+  transform: translate(-50%, -50%);
+  padding: 0.28rem 0.7rem;
+  background: rgba(3, 6, 15, 0.78);
+  font-family: var(--f-code);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  text-shadow: none;
+}
+.blue-label--wide span:empty {
+  display: none;
+}
+.blue-label--wide[data-tone="bad"] span {
+  color: #ff9486;
+}
+.blue-label--wide[data-mode="state"] span {
+  color: rgba(233, 238, 248, 0.55);
+}
+.blue-label--wide[data-mode="state"] b {
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 1px 0 var(--accent);
+}
+.blue-label--wide[data-mode="state"][data-tone="bad"] b {
+  color: #ff9486;
+  box-shadow: 0 1px 0 #ff9486;
+}
+
+/* the letterbox strip */
+.blue-caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  height: var(--strip);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 var(--gutter);
+  background: #02040b;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.blue-caption:has(.blue-caption__text:empty) {
+  display: none;
+}
+.blue-caption__idx {
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+.blue-caption__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.blue-caption__bar {
+  flex: none;
+  width: min(18rem, 26vw);
+  height: 1px;
+  background: rgba(233, 238, 248, 0.22);
+}
+.blue-caption__bar i {
+  display: block;
+  height: 3px;
+  margin-top: -1px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- chrome ---------- */
+
+.theme-root[data-theme="scifi"] .site-nav {
+  background: #02040b;
+  border-bottom-color: var(--line);
+}
+.theme-root[data-theme="scifi"] .site-nav__brand,
+.theme-root[data-theme="scifi"] .site-nav__link,
+.theme-root[data-theme="scifi"] .site-nav__lang {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.theme-root[data-theme="scifi"] .site-nav__brand {
+  font-weight: 700;
+}
+.theme-root[data-theme="scifi"] .site-footer {
+  position: relative;
+  z-index: 1;
+  background: #02040b;
+  border-top-color: var(--line);
+}
+
+/* ---------- title card ---------- */
+
+.theme-root[data-theme="scifi"] .project-hero {
+  min-height: calc(100vh - 3.6rem - var(--strip));
+  min-height: calc(100svh - 3.6rem - var(--strip));
+  display: flex;
+  align-items: center;
+}
+.theme-root[data-theme="scifi"] .project-hero__inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 3rem var(--gutter) 4rem;
+}
+.theme-root[data-theme="scifi"] .project-hero__back,
+.theme-root[data-theme="scifi"] .project-end a {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.theme-root[data-theme="scifi"] .project-hero__back:hover,
+.theme-root[data-theme="scifi"] .project-end a:hover {
+  color: #fff;
+}
+.theme-root[data-theme="scifi"] .project-hero__kicker {
+  margin-top: 3.4rem;
+  gap: 1.1rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  color: var(--peach);
+}
+.theme-root[data-theme="scifi"] .project-hero__kicker span + span::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 1px;
+  margin-right: 1.1rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.6;
+}
+.theme-root[data-theme="scifi"] .project-hero__title {
+  margin-top: 1.2rem;
+}
+/* the logo: wide, geometric, drawn as an outline */
+.theme-root[data-theme="scifi"] .project-hero__name {
+  margin-left: -0.05em;
+  font-family: var(--font-film), sans-serif;
+  font-size: clamp(3.6rem, 10.2vw, 9.6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #f4f7fd;
+  paint-order: stroke;
+}
+.theme-root[data-theme="scifi"] .project-hero__sub {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.05vw, 0.9rem);
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.theme-root[data-theme="scifi"] .project-hero__desc {
+  margin-top: 2.2rem;
+  max-width: 29rem;
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: #c9d3e8;
+}
+.theme-root[data-theme="scifi"] .project-hero__tech {
+  margin-top: 2rem;
+  max-width: 30rem;
+  gap: 0.35rem 0;
+  font-family: var(--f-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.theme-root[data-theme="scifi"] .project-hero__tech li {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--muted);
+}
+.theme-root[data-theme="scifi"] .project-hero__tech li + li::before {
+  content: "/";
+  margin: 0 0.7rem;
+  opacity: 0.5;
+}
+.theme-root[data-theme="scifi"] .project-hero__links {
+  margin-top: 2.4rem;
+  gap: 2.2rem;
+}
+.theme-root[data-theme="scifi"] .project-hero__links a {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  transition: color 0.2s;
+}
+.theme-root[data-theme="scifi"] .project-hero__links a::after {
+  content: "  →";
+  white-space: pre;
+}
+.theme-root[data-theme="scifi"] .project-hero__links a:hover {
+  color: var(--accent);
+}
+
+/* ---------- the manual ---------- */
+
+.theme-root[data-theme="scifi"] .project-body {
+  max-width: none;
+  margin: 0;
+  gap: 44vh;
+  padding: 12vh var(--gutter) 70vh;
+  counter-reset: passage;
+}
+.theme-root[data-theme="scifi"] .project-section {
+  counter-increment: passage;
+  width: min(33rem, 100%);
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+/* the film itself gets more room */
+.theme-root[data-theme="scifi"] .project-section:first-of-type {
+  width: min(44rem, 100%);
+}
+.theme-root[data-theme="scifi"] .project-section::before {
+  content: counter(passage, decimal-leading-zero);
+  display: block;
+  margin: 0 0 1.6rem -0.04em;
+  font-family: var(--font-film), sans-serif;
+  font-size: clamp(4rem, 7.4vw, 6.6rem);
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(233, 238, 248, 0.42);
+}
+.theme-root[data-theme="scifi"] .md {
+  font-size: 1.04rem;
+  font-weight: 400;
+  line-height: 1.72;
+  color: #c9d3e8;
+  text-shadow: 0 0 14px rgba(3, 6, 15, 0.9);
+}
+.theme-root[data-theme="scifi"] .md h2 {
+  margin: 0 0 1.5rem;
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.theme-root[data-theme="scifi"] .md h2:not(:first-child) {
+  margin-top: 3.4rem;
+}
+.theme-root[data-theme="scifi"] .md h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 2.6rem 0 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--peach);
+}
+.theme-root[data-theme="scifi"] .md h3::before {
+  content: "";
+  flex: none;
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+}
+.theme-root[data-theme="scifi"] .md strong {
+  font-weight: 600;
+  color: #fff;
+}
+.theme-root[data-theme="scifi"] .md a {
+  color: #fff;
+  text-decoration-color: var(--accent);
+}
+.theme-root[data-theme="scifi"] .md ul {
+  list-style: none;
+  padding-left: 1.5rem;
+}
+.theme-root[data-theme="scifi"] .md ul > li {
+  position: relative;
+}
+.theme-root[data-theme="scifi"] .md ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: 0.86em;
+  width: 0.8rem;
+  height: 1px;
+  background: var(--accent);
+}
+.theme-root[data-theme="scifi"] .md ol {
+  padding-left: 1.5rem;
+}
+.theme-root[data-theme="scifi"] .md ol > li::marker {
+  font-family: var(--f-code);
+  font-size: 0.82em;
+  color: var(--accent);
+}
+.theme-root[data-theme="scifi"] .md code {
+  padding: 0;
+  background: none;
+  color: #a9c6ff;
+}
+.theme-root[data-theme="scifi"] .md pre {
+  border: 0;
+  border-left: 1px solid var(--accent);
+  border-radius: 0;
+  background: rgba(3, 6, 15, 0.6);
+}
+.theme-root[data-theme="scifi"] .md img,
+.theme-root[data-theme="scifi"] .md video,
+.theme-root[data-theme="scifi"] .md iframe {
+  border-radius: 0 !important;
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+  background: #000;
+}
+/* the trailer on standby: the same frame, dimmed behind scan lines, with a
+   targeting ring for a play button */
+.theme-root[data-theme="scifi"] .md .video-poster {
+  border-radius: 0 !important;
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+}
+.theme-root[data-theme="scifi"] .md .video-poster:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.theme-root[data-theme="scifi"] .md .video-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(3, 6, 15, 0) 0 2px, rgba(3, 6, 15, 0.24) 2px 3px),
+    radial-gradient(ellipse at center, rgba(3, 6, 15, 0.2), rgba(3, 6, 15, 0.66));
+  transition: opacity 0.35s ease;
+}
+.theme-root[data-theme="scifi"] .md .video-poster:hover::before,
+.theme-root[data-theme="scifi"] .md .video-poster:focus-visible::before {
+  opacity: 0.5;
+}
+.theme-root[data-theme="scifi"] .md .video-poster__play {
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem 0 0 -2.5rem;
+  border: 1px solid var(--accent);
+  background: rgba(3, 6, 15, 0.6);
+  box-shadow: 0 0 0 0.5rem rgba(91, 147, 255, 0.1), 0 0 2.2rem rgba(91, 147, 255, 0.4);
+}
+.theme-root[data-theme="scifi"] .md .video-poster__play::after {
+  content: "";
+  position: absolute;
+  inset: -1.05rem;
+  border: 1px dashed rgba(233, 238, 248, 0.5);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-root[data-theme="scifi"] .md .video-poster__play::after {
+    animation: poster-ring 22s linear infinite;
+  }
+}
+@keyframes poster-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.theme-root[data-theme="scifi"] .md th {
+  border-bottom-color: rgba(233, 238, 248, 0.5);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.theme-root[data-theme="scifi"] .md td {
+  border-bottom-color: var(--line);
+}
+.theme-root[data-theme="scifi"] .md blockquote {
+  border-left: 1px solid var(--peach);
+  color: var(--fg);
+}
+.theme-root[data-theme="scifi"] .project-end {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 9vh;
+  margin: 0;
+}
+
+/* Chinese: the display face has no CJK, so headings lean on the tech CJK face */
+.theme-root[data-theme="scifi"] .project[data-locale="zh"] .project-hero__sub {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  letter-spacing: 0.3em;
+}
+.theme-root[data-theme="scifi"] .project[data-locale="zh"] .md h2 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.theme-root[data-theme="scifi"] .project[data-locale="zh"] .md h3 {
+  font-size: 0.98rem;
+  letter-spacing: 0.14em;
+}
+.theme-root[data-theme="scifi"] .project[data-locale="zh"] .md {
+  line-height: 1.85;
+}
+
+/* small labels in Chinese: a plain sans, at a size that can be read */
+html:lang(zh) .theme-root[data-theme="scifi"] .site-nav__link,
+html:lang(zh) .theme-root[data-theme="scifi"] .project-hero__back,
+html:lang(zh) .theme-root[data-theme="scifi"] .project-end a,
+html:lang(zh) .theme-root[data-theme="scifi"] .project-hero__links a,
+html:lang(zh) .theme-root[data-theme="scifi"] .md th,
+html:lang(zh) .blue-caption__text,
+html:lang(zh) .blue-label:not(.blue-label--wide) span {
+  font-family: var(--cjk-sans), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+/* ---------- small screens: the ship sits behind the text ---------- */
+
+@media (max-width: 899px) {
+  .blue-space::after {
+    background: rgba(3, 6, 15, 0.66);
+  }
+  .blue-labels {
+    display: none;
+  }
+  .theme-root[data-theme="scifi"] .project-hero {
+    align-items: flex-end;
+  }
+  .theme-root[data-theme="scifi"] .project-hero__inner {
+    padding-bottom: 3rem;
+  }
+  .theme-root[data-theme="scifi"] .project-hero__name {
+    -webkit-text-stroke-width: 1px;
+  }
+  .theme-root[data-theme="scifi"] .project-body {
+    gap: 34vh;
+    padding-bottom: 46vh;
+  }
+  .theme-root[data-theme="scifi"] .project-section,
+  .theme-root[data-theme="scifi"] .project-section:first-of-type {
+    width: 100%;
+  }
+  .blue-caption__bar {
+    display: none;
+  }
+}
+
+/* with reduced motion the scene is one still frame, so the film strip has nothing to count */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="scifi"] .blue-caption,
+  [data-theme="scifi"] .blue-labels {
+    display: none;
+  }
+}

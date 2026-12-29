@@ -1,0 +1,317 @@
+/* ------------------------------------------------------------------ *
+ *  Project pages — shared skeleton.
+ *  Each theme file (theme-*.css) restyles these same hooks:
+ *    .project-hero  (__back, __kicker, __title > __name + __sub, __desc, __tech, __links)
+ *    .project-body > .project-section > .md   (markdown, split at each <hr>)
+ *  The defaults below are the plain "paper" look, used by any project
+ *  that has no theme of its own.
+ * ------------------------------------------------------------------ */
+
+.project {
+  position: relative;
+}
+
+.project-hero {
+  position: relative;
+  z-index: 1;
+}
+.project-hero__inner {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: 3.5rem 1.5rem 2.5rem;
+}
+.project-hero__back,
+.project-end a {
+  display: inline-block;
+  font-size: 0.9rem;
+  color: var(--muted);
+  transition: color 0.2s, transform 0.2s;
+}
+.project-hero__back:hover,
+.project-end a:hover {
+  color: var(--fg);
+  transform: translateX(-3px);
+}
+.project-hero__kicker {
+  margin-top: 2rem;
+  display: flex;
+  gap: 0.9rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.project-hero__kicker span + span::before {
+  content: "·";
+  margin-right: 0.9rem;
+}
+.project-hero__title {
+  margin-top: 0.6rem;
+}
+.project-hero__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 1;
+}
+.project-hero__sub {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  color: var(--muted);
+}
+.project-hero__desc {
+  margin-top: 1.4rem;
+  max-width: 44rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+.project-hero__tech {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+.project-hero__tech li {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  color: var(--muted);
+}
+.project-hero__links {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  font-size: 0.95rem;
+}
+.project-hero__links a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.project-body {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  display: flex;
+  max-width: 52rem;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 1rem 1.5rem 5rem;
+}
+.project-section {
+  position: relative;
+  min-width: 0;
+}
+.project-end {
+  margin-top: 1rem;
+}
+
+/* ---------- markdown ---------- */
+
+.md {
+  font-size: 1.04rem;
+  line-height: 1.78;
+  overflow-wrap: break-word;
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md h2 {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.md h3 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.md p {
+  margin: 0.9rem 0;
+}
+.md strong {
+  font-weight: 650;
+}
+.md a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.md ul,
+.md ol {
+  margin: 0.9rem 0;
+  padding-left: 1.4rem;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li {
+  margin: 0.4rem 0;
+}
+.md li::marker {
+  color: var(--muted);
+}
+.md code {
+  font-family: var(--f-code);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.md pre {
+  margin: 1.2rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.md pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.md table {
+  margin: 1.2rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+.md th,
+.md td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.md th {
+  font-weight: 650;
+}
+.md img,
+.md video,
+.md iframe,
+.md .video-poster {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.4rem 0 !important;
+}
+.md img,
+.md video {
+  height: auto;
+}
+/* A video's poster stands where the player will be until the visitor asks for
+   it (lib/videoPoster.ts): same box, same frame, and a play mark each world
+   draws its own way. */
+.md .video-poster {
+  position: relative;
+  background: #000 var(--poster) center / cover no-repeat;
+}
+.md .video-poster__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border-radius: 50%;
+  background: rgba(16, 16, 16, 0.78);
+  transition: scale 0.25s ease;
+}
+.md .video-poster__play::before {
+  content: "";
+  position: absolute;
+  left: 54%;
+  top: 50%;
+  border: solid transparent;
+  border-width: 0.72rem 0 0.72rem 1.2rem;
+  border-left-color: #fff;
+  transform: translate(-50%, -50%);
+}
+.md .video-poster:hover .video-poster__play,
+.md .video-poster:focus-visible .video-poster__play {
+  scale: 1.08;
+}
+.md .video-poster:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.md blockquote {
+  margin: 1.2rem 0;
+  border-left: 3px solid var(--line);
+  padding-left: 1rem;
+  color: var(--muted);
+}
+
+/* Unity player (shared) */
+.unity-player__bar {
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.unity-player__bar h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.unity-player__bar button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s;
+}
+.unity-player__bar button:hover {
+  color: var(--fg);
+  border-color: var(--fg);
+}
+.unity-player__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg));
+}
+.unity-player__frame iframe {
+  width: 100%;
+  height: 100%;
+}
+.unity-player__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.unity-player__loading i {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: unity-spin 0.9s linear infinite;
+}
+@keyframes unity-spin {
+  to { transform: rotate(360deg); }
+}
