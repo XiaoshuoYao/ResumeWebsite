@@ -5,11 +5,40 @@ import { useRouter } from "next/navigation";
 import { isProjectPath, themeForPath, type Theme } from "@/lib/themes";
 import { hasScene, preloadScene } from "@/components/scenes/preload";
 import { balloonHandoff, sceneReadySince } from "@/components/scenes/stage";
-import { CURTAINS, fadeCurtain, type Curtain } from "./curtains";
+import { CURTAINS, fadeCurtain, projectedCurtain, type Curtain } from "./curtains";
 
 interface PageTransitionProps {
   projectThemes: Record<string, Theme>;
 }
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Starts a transition from script instead of a click:
+ * `window.dispatchEvent(new CustomEvent("curtain:go", { detail, cancelable: true }))`.
+ * The event is cancelled when the transition took it on.
+ */
+export interface CurtainGo {
+  href: string;
+  /** where the visitor acted (viewport CSS px); curtains grow out of it */
+  x: number;
+  y: number;
+  box?: Box;
+  /**
+   * The last frame of whatever led here. It covers the page the moment the
+   * transition starts and dissolves into the new one (the per-world curtain is skipped).
+   */
+  frame?: CanvasImageSource;
+  /** where `frame` sits on screen */
+  rect?: Box;
+}
+
+export const CURTAIN_GO = "curtain:go";
 
 interface Run {
   href: string;
@@ -170,40 +199,41 @@ export default function PageTransition({ projectThemes }: PageTransitionProps) {
       closing = window.setTimeout(finish, 200);
     };
 
-    const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    /** The URL, if going there crosses between the paper pages and a project (so it is ours to cover). */
+    const crossing = (href: string) => {
       let url: URL;
       try {
-        url = new URL(a.href, window.location.href);
+        url = new URL(href, window.location.href);
       } catch {
-        return;
+        return null;
       }
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      const entering = isProjectPath(url.pathname);
-      if (!entering && !isProjectPath(window.location.pathname)) return; // paper to paper: nothing to cross
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return null;
+      if (!isProjectPath(url.pathname) && !isProjectPath(window.location.pathname)) return null; // paper to paper
+      return url;
+    };
 
-      // from here on the navigation is ours; next/link sees defaultPrevented and stands down
-      e.preventDefault();
+    const start = (url: URL, at: { x: number; y: number; box: Box; frame?: CanvasImageSource; rect?: Box }) => {
       if (run) return;
-
+      const entering = isProjectPath(url.pathname);
       const theme = entering ? themeForPath(url.pathname, themesRef.current) : "paper";
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const r = a.getBoundingClientRect();
-      const byKeyboard = e.detail === 0;
       const now = performance.now();
       const mono = getComputedStyle(document.body).getPropertyValue("--font-code").trim();
+      size();
 
       run = {
         href: url.pathname + url.search + url.hash,
         path: url.pathname,
         theme,
-        curtain: reduced ? fadeCurtain(theme) : CURTAINS[theme],
+        curtain: at.frame
+          ? projectedCurtain(at.frame, at.rect ?? { x: 0, y: 0, w, h })
+          : reduced
+            ? fadeCurtain(theme)
+            : CURTAINS[theme],
         scene: entering && hasScene(theme),
-        x: byKeyboard ? r.left + r.width / 2 : e.clientX,
-        y: byKeyboard ? r.top + r.height / 2 : e.clientY,
-        box: { x: r.left, y: r.top, w: r.width, h: r.height },
+        x: at.x,
+        y: at.y,
+        box: at.box,
         phase: "cover",
         at: now,
         coveredAt: 0,
@@ -217,13 +247,54 @@ export default function PageTransition({ projectThemes }: PageTransitionProps) {
       routerRef.current.prefetch(run.href);
       if (run.scene) preloadScene(theme);
       balloonHandoff.now = null;
+      // the meadow keeps its balloon waiting in place instead of letting it rise: the
+      // balloon curtain shrinks onto it, and a projected slide already shows it there
       balloonHandoff.since = theme === "fairytale" && !reduced ? now : 0;
       if (theme === "blueprint" && mono) document.fonts?.load(`500 13.5px ${mono}`).catch(() => {});
 
       el.dataset.on = "";
-      size();
+      if (at.frame) {
+        // the frame has to be on screen in the same frame it was taken, before the page under it goes
+        step(now);
+        draw(now);
+      }
       raf = requestAnimationFrame(frame);
       ticker = window.setInterval(() => step(performance.now()), 100);
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      if (a.dataset.curtain === "self") return; // it runs its own way in and hands over through CURTAIN_GO
+      const url = crossing(a.href);
+      if (!url) return;
+
+      // from here on the navigation is ours; next/link sees defaultPrevented and stands down
+      e.preventDefault();
+      if (run) return;
+      const r = a.getBoundingClientRect();
+      const byKeyboard = e.detail === 0;
+      start(url, {
+        x: byKeyboard ? r.left + r.width / 2 : e.clientX,
+        y: byKeyboard ? r.top + r.height / 2 : e.clientY,
+        box: { x: r.left, y: r.top, w: r.width, h: r.height },
+      });
+    };
+
+    const onGo = (e: Event) => {
+      const d = (e as CustomEvent<CurtainGo>).detail;
+      if (!d?.href) return;
+      const url = crossing(d.href);
+      if (!url) return;
+      e.preventDefault();
+      start(url, {
+        x: d.x,
+        y: d.y,
+        box: d.box ?? { x: d.x - 1, y: d.y - 1, w: 2, h: 2 },
+        frame: d.frame,
+        rect: d.rect,
+      });
     };
 
     const onResize = () => {
@@ -234,11 +305,13 @@ export default function PageTransition({ projectThemes }: PageTransitionProps) {
     };
 
     document.addEventListener("click", onClick, true);
+    window.addEventListener(CURTAIN_GO, onGo);
     window.addEventListener("popstate", abort);
     window.addEventListener("resize", onResize);
     window.addEventListener("pageshow", onPageShow);
     return () => {
       document.removeEventListener("click", onClick, true);
+      window.removeEventListener(CURTAIN_GO, onGo);
       window.removeEventListener("popstate", abort);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pageshow", onPageShow);

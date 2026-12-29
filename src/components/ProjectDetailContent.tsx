@@ -1,34 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, type ComponentType } from "react";
-import { clearSceneReady, markSceneReady } from "@/components/scenes/stage";
+import { useEffect, useMemo, useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import UnityPlayer from "@/components/UnityPlayer";
+import WebDemoPlayer from "@/components/WebDemoPlayer";
 import type { Project } from "@/lib/projects";
-import { resolveTheme, type Theme } from "@/lib/themes";
 import { playPoster, posterEmbeds } from "@/lib/videoPoster";
 
-// Each project world has its own three.js scene, loaded only on its page.
-const SCENES: Partial<Record<Theme, ComponentType>> = {
-  comic: dynamic(() => import("@/components/scenes/ComicScene"), { ssr: false }),
-  fairytale: dynamic(() => import("@/components/scenes/BalloonScene"), { ssr: false }),
-  scifi: dynamic(() => import("@/components/scenes/BlueScene"), { ssr: false }),
-  blueprint: dynamic(() => import("@/components/scenes/EditorScene"), { ssr: false }),
-};
+/** "用**图（Graph）**来": next to Chinese letters markdown does not always read the stars as stress */
+const boldLeft = (html: string) =>
+  html
+    .split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/\*\*([^*<>\n]+)\*\*/g, "<strong>$1</strong>")))
+    .join("");
 
 interface ProjectDetailContentProps {
   project: Project;
   zhContentHtml: string;
 }
 
+/**
+ * A project as text, on paper. The projector on the home page is where a
+ * project is shown (components/projector); this page is what a search engine,
+ * a printer or a browser without WebGL gets of it, and it links back there.
+ */
 export default function ProjectDetailContent({ project, zhContentHtml }: ProjectDetailContentProps) {
   const { locale, t } = useLanguage();
   const { frontmatter, slug } = project;
-  const theme = resolveTheme(slug, frontmatter.theme);
-  const Scene = SCENES[theme];
 
   const title =
     locale === "zh" && frontmatter.title_zh ? frontmatter.title_zh : frontmatter.title;
@@ -42,13 +42,12 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
   const [name, ...rest] = title.split(/\s+[—–-]\s+/);
   const subtitle = rest.join(" — ");
 
-  // A horizontal rule in the markdown starts a new section; themes turn
-  // sections into comic panels, HUD panels, storybook pages, graph nodes…
+  // A horizontal rule in the markdown starts a new section.
   // An embedded video is a poster until it is asked for (lib/videoPoster).
   const playLabel = t("project.playVideo");
   const sections = useMemo(
     () =>
-      posterEmbeds(contentHtml, playLabel)
+      posterEmbeds(boldLeft(contentHtml), playLabel)
         .split(/<hr\s*\/?>/i)
         .map((s) => s.trim())
         .filter(Boolean),
@@ -72,17 +71,8 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
 
   const year = new Date(frontmatter.date).getFullYear();
 
-  // a project without a scene has nothing to wait for: tell the page transition so
-  useEffect(() => {
-    if (Scene) return;
-    markSceneReady();
-    return clearSceneReady;
-  }, [Scene]);
-
   return (
     <article className="project" data-locale={locale}>
-      {Scene && <Scene />}
-
       <header className="project-hero">
         <div className="project-hero__inner">
           <Link href="/projects" className="project-hero__back">
@@ -109,8 +99,9 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
             ))}
           </ul>
 
-          {(frontmatter.github || frontmatter.demo || frontmatter.download) && (
+          {(frontmatter.featured || frontmatter.github || frontmatter.demo || frontmatter.download) && (
             <div className="project-hero__links">
+              {frontmatter.featured && <Link href={`/#${slug}`}>{t("show.watch")}</Link>}
               {frontmatter.github && (
                 <a href={frontmatter.github} target="_blank" rel="noopener noreferrer">
                   {t("project.githubRepo")}
@@ -135,6 +126,15 @@ export default function ProjectDetailContent({ project, zhContentHtml }: Project
         {frontmatter.type === "unity" && frontmatter.unityBuild && (
           <section className="project-section">
             <UnityPlayer buildPath={frontmatter.unityBuild} title={name} />
+          </section>
+        )}
+        {frontmatter.webDemo && (
+          <section className="project-section">
+            <WebDemoPlayer
+              demoPath={frontmatter.webDemo}
+              poster={frontmatter.webDemoPoster}
+              title={name}
+            />
           </section>
         )}
         {sections.map((html, i) => (

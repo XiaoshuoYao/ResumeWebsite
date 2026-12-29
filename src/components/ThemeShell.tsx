@@ -2,25 +2,19 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { isProjectPath, themeForPath, type Theme } from "@/lib/themes";
-
-interface ThemeShellProps {
-  projectThemes: Record<string, Theme>;
-  children: ReactNode;
-}
+import { isProjectPath } from "@/lib/themes";
 
 /**
- * Wraps the whole page (nav + main + footer) and tags it with the theme for the
- * current route, so every colour / font token can be driven from CSS. Resolved
- * from the pathname during SSR too, so there is no flash on first paint.
+ * Wraps the whole page (nav + main + footer) and tells the stylesheets which
+ * kind of page it is. The whole site is on paper: a project's own colours are
+ * on its slides (components/projector/film.ts).
  */
-export default function ThemeShell({ projectThemes, children }: ThemeShellProps) {
+export default function ThemeShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  const theme = themeForPath(pathname, projectThemes);
   const page = pathname === "/" ? "home" : isProjectPath(pathname) ? "project" : "page";
 
   return (
-    <div className="theme-root" data-theme={theme} data-page={page}>
+    <div className="theme-root" data-theme="paper" data-page={page}>
       {children}
     </div>
   );

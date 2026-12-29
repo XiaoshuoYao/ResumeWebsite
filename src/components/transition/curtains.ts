@@ -462,6 +462,36 @@ const blueprint: Curtain = {
   },
 };
 
+/* ------------------------------ projected: the home page's slide projector ------------------------------ */
+
+/**
+ * The home page has already done the moving: its projector threw the slide's
+ * picture onto the wall and walked up to it. That last frame becomes the cover
+ * the instant it is handed over, and the world it shows dissolves into the real
+ * one, drifting a little closer as it goes.
+ */
+export function projectedCurtain(
+  frame: CanvasImageSource,
+  rect: { x: number; y: number; w: number; h: number },
+  ground = "#050506"
+): Curtain {
+  return {
+    cover: 0,
+    hold: 120,
+    reveal: 780,
+    paint({ g, w, h, phase, p }) {
+      const e = phase === "reveal" ? inOutCubic(p) : 0;
+      g.globalAlpha = 1 - e;
+      g.fillStyle = ground;
+      g.fillRect(0, 0, w, h);
+      const s = 1 + 0.04 * outCubic(e);
+      const cx = rect.x + rect.w / 2;
+      const cy = rect.y + rect.h / 2;
+      g.drawImage(frame, cx - (rect.w * s) / 2, cy - (rect.h * s) / 2, rect.w * s, rect.h * s);
+    },
+  };
+}
+
 /* ------------------------------ reduced motion ------------------------------ */
 
 const GROUND: Record<Theme, string> = {

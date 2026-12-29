@@ -27,8 +27,8 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 const TrackCtx = createContext<Track | null>(null);
 
 interface InkTrackProps {
-  /** "pin": tall element with a sticky stage; "view": writes as it scrolls into view */
-  mode?: "pin" | "view";
+  /** "pin": tall element with a sticky stage; "view": writes as it scrolls into view; "auto": writes itself */
+  mode?: "pin" | "view" | "auto";
   start?: number;
   span?: number;
   as?: keyof JSX.IntrinsicElements;
@@ -82,6 +82,14 @@ function useInkItem(
   }, [track, item]);
 
   return item;
+}
+
+/**
+ * Follows a slice of the surrounding track's progress, for things the engine
+ * cannot draw itself (a WebGL scene, say). Under reduced motion it gets 1 at once.
+ */
+export function useInkProgress(from: number, to: number, apply: (p: number) => void) {
+  useInkItem(from, to, apply);
 }
 
 /* ------------------------------------------------------------------ */

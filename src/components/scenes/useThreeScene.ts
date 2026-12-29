@@ -13,6 +13,8 @@ export interface SceneCtx {
   /** pointer in host-local CSS pixels, plus -1..1 normalised; `inside` when over the host */
   pointer: { x: number; y: number; nx: number; ny: number; inside: boolean; down: boolean };
   reduced: boolean;
+  /** asks for one more frame; needed under reduced motion, where frames are only drawn on demand */
+  invalidate: () => void;
 }
 
 export interface SceneHandle {
@@ -64,6 +66,11 @@ export function useThreeScene(
     host.appendChild(canvas);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let visible = true;
+    let last = performance.now();
+    let t = 0;
+
     const ctx: SceneCtx = {
       renderer,
       host,
@@ -71,32 +78,35 @@ export function useThreeScene(
       height: host.clientHeight || 1,
       pointer: { x: 0, y: 0, nx: 0, ny: 0, inside: false, down: false },
       reduced,
+      invalidate: () => schedule(),
     };
     renderer.setSize(ctx.width, ctx.height, false);
 
-    const handle = setup(ctx);
-    handle.resize?.(ctx.width, ctx.height);
-
-    let raf = 0;
-    let visible = true;
-    let last = performance.now();
-    let t = 0;
-
-    const frame = (now: number) => {
+    // declarations, so that setup may already ask for a frame (ctx.invalidate)
+    function frame(now: number) {
       raf = 0;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       t += dt;
       handle.update(t, dt);
       markSceneReady(); // first frame is on screen (no-op after that)
-      if (!reduced) schedule();
-    };
-    const schedule = () => {
+      if (!reduced) schedule(true);
+    }
+    /**
+     * `running`: asked for by the frame before. Time is then counted from that
+     * frame's start, so the work a frame takes is part of the step; only a loop
+     * that starts again after a pause (hidden, off screen, on demand) counts
+     * from now, and does not jump.
+     */
+    function schedule(running = false) {
       if (!raf && visible && !document.hidden) {
-        last = performance.now();
+        if (!running) last = performance.now();
         raf = requestAnimationFrame(frame);
       }
-    };
+    }
+
+    const handle = setup(ctx);
+    handle.resize?.(ctx.width, ctx.height);
 
     const ro = new ResizeObserver(() => {
       const w = host.clientWidth || 1;

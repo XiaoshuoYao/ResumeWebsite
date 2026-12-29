@@ -1,69 +1,137 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ProjectCard from "@/components/ProjectCard";
+import ProjectorDesk from "@/components/projector/ProjectorDesk";
+import type { DeskSlide } from "@/components/projector/scene";
 import { Doodle, Handwriting, InkFade, InkText, InkTrack, RoughFrame } from "@/components/ink/Ink";
 import { roughLine } from "@/components/ink/rough";
+import type { DeckPair } from "@/lib/deckTypes";
 import type { ProjectFrontmatter } from "@/lib/projects";
+import type { Theme } from "@/lib/themes";
 
 interface HomeContentProps {
-  featuredProjects: { slug: string; frontmatter: ProjectFrontmatter }[];
+  featuredProjects: {
+    slug: string;
+    frontmatter: ProjectFrontmatter;
+    theme: Theme;
+    /** the picture for its first slide, or null */
+    slide: string | null;
+    /** the whole project as slides, in both languages */
+    decks: DeckPair;
+  }[];
 }
 
 const UNDERLINE = [roughLine(480, 11, 2.6)];
 
+/** a slide's own colour, on its mount */
+const TINT: Partial<Record<Theme, string>> = {
+  fairytale: "#ee6f8e",
+  scifi: "#1f7bf2",
+  comic: "#000000",
+  blueprint: "#e0791b",
+};
+
+/** what fits on a mount: "Balloon — Physics-Based ..." -> "Balloon", "UE5 MCP Editor Plugin" -> "UE5 MCP" */
+function labelOf(title: string) {
+  const name = title.split(" — ")[0].trim();
+  return name.length > 12 ? name.split(/\s+/).slice(0, 2).join(" ") : name;
+}
+
 /**
- * The home page is a blank sheet. Scrolling writes on it: the name stroke by
- * stroke while the first screen stays pinned, then everything else as it
- * comes into view.
+ * The home page is a blank sheet that writes itself: the name stroke by
+ * stroke, then the desk it lies on develops, a slide projector with one slide
+ * per featured project. A slide put into the projector is thrown onto the wall
+ * and the project is shown there, slide by slide. Where the projector cannot
+ * be drawn, the projects are cards below that lead to their text.
  */
 export default function HomeContent({ featuredProjects }: HomeContentProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+
+  const slides = useMemo<DeskSlide[]>(
+    () =>
+      featuredProjects.map(({ slug, frontmatter: fm, theme, slide }, i) => ({
+        slug,
+        href: `/#${slug}`,
+        theme,
+        index: String(i + 1).padStart(2, "0"),
+        label: labelOf(fm.title),
+        title: locale === "zh" && fm.title_zh ? fm.title_zh : fm.title,
+        image: slide,
+        tint: fm.tint ?? TINT[theme] ?? "#1c1c20",
+      })),
+    [featuredProjects, locale]
+  );
+
+  const lang = locale === "zh" ? "zh" : "en";
+  const decks = useMemo(() => featuredProjects.map((p) => p.decks[lang]), [featuredProjects, lang]);
 
   return (
     <div className="home">
 
-      {/* ---- the blank sheet ---- */}
-      <InkTrack mode="pin" as="section" className="home-hero">
+      {/* ---- the blank sheet, and the desk under it ---- */}
+      <InkTrack mode="auto" as="section" className="home-hero">
         <div className="home-hero__stage">
-          <h1 className="flex flex-col items-center">
-            <Handwriting className="home-hero__hanzi" text="姚晓硕" from={0.03} to={0.4} />
-            <Handwriting className="home-hero__latin" text="Xiaoshuo Yao" from={0.41} to={0.62} />
-          </h1>
-          <Doodle
-            className="home-hero__rule"
-            viewBox="0 0 480 8"
-            preserveAspectRatio="none"
-            paths={UNDERLINE}
-            from={0.63}
-            to={0.69}
-            strokeWidth={1.8}
-          />
-          <InkText as="p" className="home-hero__tagline" text={t("home.tagline")} from={0.7} to={0.84} />
-          <div className="home-hero__links">
-            <Link href="/resume" className="pen-link">
-              <RoughFrame from={0.85} to={0.91} seed={5} />
-              <InkText text={t("home.viewResume")} from={0.86} to={0.92} />
-            </Link>
-            <Link href="/projects" className="pen-link">
-              <RoughFrame from={0.91} to={0.97} seed={9} />
-              <InkText text={t("home.seeProjects")} from={0.92} to={0.98} />
-            </Link>
+          <div className="home-hero__text">
+            <h1 className="home-hero__name">
+              <Handwriting className="home-hero__hanzi" text="姚晓硕" from={0.03} to={0.3} />
+              <Handwriting className="home-hero__latin" text="Xiaoshuo Yao" from={0.3} to={0.44} />
+            </h1>
+            <Doodle
+              className="home-hero__rule"
+              viewBox="0 0 480 8"
+              preserveAspectRatio="none"
+              paths={UNDERLINE}
+              from={0.44}
+              to={0.48}
+              strokeWidth={1.8}
+            />
+            <div className="home-hero__links">
+              <Link href="/resume" className="pen-link">
+                <RoughFrame from={0.5} to={0.55} seed={5} />
+                <InkText text={t("home.viewResume")} from={0.51} to={0.56} />
+              </Link>
+              <Link href="/projects" className="pen-link">
+                <RoughFrame from={0.55} to={0.6} seed={9} />
+                <InkText text={t("home.seeProjects")} from={0.56} to={0.61} />
+              </Link>
+            </div>
           </div>
 
-          <InkFade out className="home-hero__hint" from={0} to={0.04}>
-            <span>{t("home.hint")}</span>
-            <svg viewBox="0 0 14 22" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M7 1.5C6.4 7 7.6 12 7 19.5M2 14.5L7 20L12 14.5" />
-            </svg>
-          </InkFade>
+          {slides.length > 0 && (
+            <ProjectorDesk
+              slides={slides}
+              decks={decks}
+              words={{
+                hint: t("home.projectorHint"),
+                hintTouch: t("home.projectorHintTouch"),
+                hintDrop: t("home.projectorDrop"),
+                push: t("home.projectorPush"),
+                keyHint: t("home.projectorKeys"),
+                tryIt: t("show.tryIt"),
+                label: t("show.label"),
+                prev: t("show.prev"),
+                next: t("show.next"),
+                close: t("show.close"),
+                how: t("show.how"),
+                howTouch: t("show.howTouch"),
+                stop: t("show.stop"),
+                fullscreen: t("show.fullscreen"),
+                play: t("show.play"),
+                github: t("project.githubRepo"),
+                demo: t("project.liveDemo"),
+                download: t("project.download"),
+              }}
+            />
+          )}
         </div>
       </InkTrack>
 
-      {/* ---- featured projects ---- */}
+      {/* ---- featured projects, as cards: only where the projector cannot be drawn ---- */}
       {featuredProjects.length > 0 && (
-        <section className="home-section">
+        <section className="home-section home-featured">
           <InkTrack mode="view" start={0.88} span={0.4} className="home-section__head">
             <h2>
               <Handwriting className="home-section__title" text={t("home.featuredProjects")} from={0} to={0.62} />
@@ -72,7 +140,7 @@ export default function HomeContent({ featuredProjects }: HomeContentProps) {
           </InkTrack>
           <div className="sketch-grid">
             {featuredProjects.map((project, i) => (
-              <ProjectCard key={project.slug} slug={project.slug} frontmatter={project.frontmatter} index={i} />
+              <ProjectCard key={project.slug} slug={project.slug} frontmatter={project.frontmatter} index={i} plain />
             ))}
           </div>
         </section>

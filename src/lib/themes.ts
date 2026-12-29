@@ -9,6 +9,7 @@ const SLUG_FALLBACK: Record<string, Theme> = {
   "ue5-mcp-plugin": "blueprint",
 };
 
+/** which world a project comes from: it decides the film its slides are made of */
 export function resolveTheme(slug: string, theme?: string): Theme {
   if (theme && (THEMES as readonly string[]).includes(theme)) return theme as Theme;
   return SLUG_FALLBACK[slug] ?? "paper";
@@ -18,7 +19,7 @@ const PROJECT_PATH = /^\/projects\/([^/]+)/;
 
 export const isProjectPath = (pathname: string) => PROJECT_PATH.test(pathname);
 
-/** A project page wears its project's theme; every other route is paper. */
+/** The world a path belongs to. Only the page transition asks for it, which is not in use now. */
 export function themeForPath(pathname: string, projectThemes: Record<string, Theme>): Theme {
   const match = pathname.match(PROJECT_PATH);
   if (!match) return "paper";

@@ -74,3 +74,37 @@ export const DOODLES: Record<Theme, { viewBox: string; paths: string[] }> = {
     ],
   },
 };
+
+/** Project-specific pencil sketches for paper-themed projects */
+export const SLUG_DOODLES: Record<string, { viewBox: string; paths: string[] }> = {
+  // a multi-storey building tilting mid-collapse, with a blast spark at a base column
+  "demolition-daily": {
+    viewBox: "0 0 100 100",
+    paths: [
+      "M8 88L92 88",
+      "M20 88L20 52L50 52L50 88",
+      "M24 20L66 28L60 54L18 46Z",
+      "M29 62L36 62L36 72L29 72Z",
+      "M30 30L37 31.5L35.5 39L28.5 37.5Z",
+      "M47 33.5L54 35L52.5 42.5L45.5 41Z",
+      "M50 74L58 68L68 74L60 80Z",
+      "M52 72L52 60M46 66L58 66M47 61L57 71M57 61L47 71",
+      "M74 62L83 65L80 73",
+    ],
+  },
+  // a pitched tiled cottage roof and earthen wall brushed by wind currents
+  aeolian: {
+    viewBox: "0 0 100 100",
+    paths: [
+      "M14 50L52 24L88 50",
+      "M22 45L52 29L80 45",
+      "M25 49L25 84L77 84L77 49",
+      "M45 84L45 63L58 63L58 84",
+      "M65 58C62 63 66 67 63 73",
+      "M8 32L32 32C37 32 37 25 32 25",
+      "M6 41L22 41",
+      "M72 20L93 20C97 20 97 14 92 14",
+      "M12 84L88 84",
+    ],
+  },
+};

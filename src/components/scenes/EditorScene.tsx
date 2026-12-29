@@ -67,13 +67,13 @@ const REST: Record<string, number> = { connect: 3, layers: 5, threads: 4, reflec
 const TEXT = {
   en: {
     see: ["inspect live actors", "query asset metadata", "understand blueprint graphs"],
-    tools: "68 tools · 12 domains",
+    tools: "31 tools · 12 domains",
     layers: [
       ["HTTP Server", "HttpServerModule · port 8765, auto-retry to 8774"],
       ["JSON-RPC 2.0 Protocol Layer", "standard error codes · 4 MCP methods"],
-      ["Tool Registry", "schema-driven · 5900+ lines of tool definitions from JSON"],
+      ["Tool Registry", "JSON Schema-driven · unified request & response envelopes"],
       ["Service Layer", "RuntimeState / ResourceStore / LogBuffer / SnapshotStore / ToolMetrics"],
-      ["Tool Implementation Layer", "12 domains · 68 tools"],
+      ["Tool Implementation Layer", "12 domains · 31 tools (consolidated from 68)"],
     ],
     request: "request",
     response: "response",
@@ -83,7 +83,7 @@ const TEXT = {
     runs: "reflection · asset registry · world queries",
     lock: "lock → copy a snapshot → read lock-free",
     resolve: ["direct lookup", "Blueprint soft path, _C suffix", "short name, linear search"],
-    types: "23+ property types, mapped recursively",
+    types: "scalars · enums · containers · refs · structs, mapped recursively",
     patchState: ["dry-run preview", "applied", "undone"],
     validate: "validated before write",
     schema: "schema derived from",
@@ -100,13 +100,13 @@ const TEXT = {
   },
   zh: {
     see: ["检查 Actor", "查询资产元数据", "理解蓝图图表"],
-    tools: "68 个工具 · 12 个功能域",
+    tools: "31 个工具 · 12 个功能域",
     layers: [
       ["HTTP Server", "HttpServerModule · 端口 8765，自动重试至 8774"],
       ["JSON-RPC 2.0 协议层", "标准错误码体系 · 4 种 MCP 方法"],
-      ["工具注册表", "Schema 驱动 · 从 JSON 加载 5900+ 行工具定义"],
+      ["工具注册表", "JSON Schema 驱动 · 统一请求与响应信封"],
       ["服务层", "RuntimeState / ResourceStore / LogBuffer / SnapshotStore / ToolMetrics"],
-      ["工具实现层", "12 个功能域 · 68 个工具"],
+      ["工具实现层", "12 个功能域 · 31 个工具（由初版 68 个收敛）"],
     ],
     request: "请求",
     response: "响应",
@@ -116,7 +116,7 @@ const TEXT = {
     runs: "反射 API · 资产注册表 · 世界查询",
     lock: "加锁 → 拷贝快照 → 无锁读取",
     resolve: ["直接查找", "蓝图软路径，_C 后缀", "短名称，线性搜索"],
-    types: "23+ 种属性类型，递归映射",
+    types: "标量 · 枚举 · 容器 · 引用 · 结构体，递归映射",
     patchState: ["dry-run 预览", "已写入", "已撤销"],
     validate: "写入前校验",
     schema: "Schema 推导自",
@@ -661,8 +661,8 @@ export default function EditorScene() {
                   </div>
                 ))}
                 <div className="ue-tools" data-on={on(view === "layers" && beat >= 4)}>
-                  {Array.from({ length: 68 }, (_, i) => (
-                    <i key={i} style={{ transitionDelay: `${i * 9}ms` }} />
+                  {Array.from({ length: 31 }, (_, i) => (
+                    <i key={i} style={{ transitionDelay: `${i * 18}ms` }} />
                   ))}
                 </div>
               </div>

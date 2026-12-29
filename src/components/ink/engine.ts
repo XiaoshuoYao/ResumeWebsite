@@ -5,6 +5,7 @@
  *   - "pin":  a tall element with a sticky stage inside; progress is how far
  *             the page has scrolled through it.
  *   - "view": progress rises as the element travels up the viewport.
+ *   - "auto": no scrolling needed; it writes itself once it is on the page.
  * Progress only ever increases (ink does not un-write) and is eased, so the pen
  * keeps moving for a moment after the scroll stops.
  *
@@ -21,7 +22,7 @@ export interface InkItem {
 
 export interface InkTrack {
   el: HTMLElement | null;
-  mode: "pin" | "view";
+  mode: "pin" | "view" | "auto";
   /** view mode: viewport fraction at which writing starts */
   start: number;
   /** view mode: viewport fraction travelled while writing */
@@ -36,8 +37,10 @@ let raf = 0;
 let lastT = 0;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** seconds an "auto" track takes to write itself */
+const AUTO = 2.6;
 
-export function createTrack(mode: "pin" | "view", start = 0.86, span = 0.5): InkTrack {
+export function createTrack(mode: "pin" | "view" | "auto", start = 0.86, span = 0.5): InkTrack {
   return { el: null, mode, start, span, p: 0, target: 0, items: new Set() };
 }
 
@@ -56,6 +59,11 @@ function frame(now: number) {
 
   tracks.forEach((tr) => {
     if (!tr.el) return;
+    if (tr.mode === "auto") {
+      // at the pen's own pace
+      tr.target = 1;
+      if (tr.p < 1) tr.p = Math.min(1, tr.p + dt / AUTO);
+    }
     const r = tr.el.getBoundingClientRect();
     let raw =
       tr.mode === "pin"
@@ -64,7 +72,7 @@ function frame(now: number) {
     if (atBottom) raw = 1;
     tr.target = Math.max(tr.target, clamp01(raw));
 
-    if (tr.p !== tr.target) {
+    if (tr.mode !== "auto" && tr.p !== tr.target) {
       const d = tr.target - tr.p;
       const k = tr.mode === "pin" ? 9 : 6;
       const maxStep = (tr.mode === "pin" ? 0.45 : 1.1) * dt;

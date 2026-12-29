@@ -5,19 +5,21 @@ import type { ProjectFrontmatter } from "@/lib/projects";
 import { resolveTheme } from "@/lib/themes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Doodle, InkFade, InkText, InkTrack, RoughFrame } from "@/components/ink/Ink";
-import { DOODLES } from "@/components/ink/doodles";
+import { DOODLES, SLUG_DOODLES } from "@/components/ink/doodles";
 
 interface ProjectCardProps {
   slug: string;
   frontmatter: ProjectFrontmatter;
   index?: number;
+  /** leads to the project's text; else a featured one is shown in the home page's projector */
+  plain?: boolean;
 }
 
 /** A project as a pencil sketch: the frame, a doodle and the words are drawn as the card scrolls in. */
-export default function ProjectCard({ slug, frontmatter, index = 0 }: ProjectCardProps) {
+export default function ProjectCard({ slug, frontmatter, index = 0, plain = false }: ProjectCardProps) {
   const { locale, t } = useLanguage();
   const theme = resolveTheme(slug, frontmatter.theme);
-  const doodle = DOODLES[theme];
+  const doodle = SLUG_DOODLES[slug] ?? DOODLES[theme];
   const title =
     locale === "zh" && frontmatter.title_zh ? frontmatter.title_zh : frontmatter.title;
   const description =
@@ -27,7 +29,7 @@ export default function ProjectCard({ slug, frontmatter, index = 0 }: ProjectCar
 
   return (
     <InkTrack mode="view" start={0.9} span={0.46}>
-      <Link href={`/projects/${slug}`} className="sketch-card" data-tint={theme}>
+      <Link href={frontmatter.featured && !plain ? `/#${slug}` : `/projects/${slug}`} className="sketch-card" data-tint={theme}>
         <RoughFrame from={0} to={0.42} seed={index * 7 + 3} />
         <Doodle
           className="sketch-card__doodle"
